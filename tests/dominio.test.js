@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { PDFDocument } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { formatearFecha, formatearRut, formatearTemperatura, rutValido } from '../src/domain/formato.js';
 import { foliosRepetidos, leerPegado, normalizarEmbalaje } from '../src/domain/folios.js';
@@ -47,7 +49,7 @@ describe('guía', () => {
     expect(g.traslado).toBe('');
     expect(g.filas).toHaveLength(26);
     expect(g.filas[0].folio).toBe('');
-    expect(g.papel).toBe('letter');
+    expect(g.hoja).toBe('a4');
   });
   it('bloquea temperaturas fuera de -0,5 a 0,5, sin redondear', () => {
     const g = guiaVacia();
@@ -68,14 +70,24 @@ describe('guía', () => {
   it('lista los campos en blanco sin incluir los fijos', () => {
     expect(camposSinRellenar(guiaVacia())).toHaveLength(22);
   });
-  it('genera un PDF de dos páginas', () => {
+  const plantilla = readFileSync(new URL('../src/plantilla/R-OPE-10.pdf', import.meta.url));
+
+  it('rellena la planilla oficial en A4, por ambos lados', async () => {
     const g = conFecha(guiaVacia());
     g.despacho.ordenPedido = 'PO.000000/54';
-    const doc = crearPDF(g);
-    expect(doc.getNumberOfPages()).toBe(2);
-    expect(doc.output()).toContain('/Duplex /DuplexFlipLongEdge');
-    expect(doc.output()).toContain('/PrintScaling /None');
+    g.despacho.chofer = 'Ñandú 😀\tPérez'; // lo que la tipografía no tiene se omite
+    const doc = await PDFDocument.load(await crearPDF(g, plantilla));
+    expect(doc.getPageCount()).toBe(2);
+    expect(doc.getPage(0).getSize().height).toBeCloseTo(842, 0);
+    const preferencias = doc.catalog.getViewerPreferences();
+    expect(preferencias.getDuplex()).toBe('DuplexFlipLongEdge');
+    expect(preferencias.getPrintScaling()).toBe('None');
     expect(nombreArchivo(g)).toBe(`guia_PO.00000054_${g.fecha}.pdf`);
+  });
+
+  it('ofrece Carta sin escalar', async () => {
+    const doc = await PDFDocument.load(await crearPDF({ ...guiaVacia(), hoja: 'letter' }, plantilla));
+    expect(doc.getPage(1).getSize()).toEqual({ width: 612, height: 792 });
   });
 });
 

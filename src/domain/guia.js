@@ -20,7 +20,7 @@ export function guiaVacia() {
     filas: Array.from({ length: PALLETS_POR_DEFECTO }, filaVacia),
     totalCajas: '',
     responsable: '',
-    papel: 'letter',
+    hoja: 'a4', // tamaño de la planilla original
   };
 }
 
@@ -48,7 +48,7 @@ export function sanearGuia(datos) {
     filas,
     totalCajas: texto(datos.totalCajas),
     responsable: texto(datos.responsable),
-    papel: datos.papel === 'a4' ? 'a4' : 'letter',
+    hoja: datos.hoja === 'letter' ? 'letter' : 'a4',
   };
 }
 

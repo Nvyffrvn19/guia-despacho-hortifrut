@@ -1,13 +1,8 @@
 // AQUÍ SE AJUSTAN LOS DATOS DE LA EMPRESA. Es el único archivo que hay que tocar
 // para agregar embalajes, plantas o cambiar el rango de temperatura.
 
-export const EMPRESA = {
-  nombre: 'HORTIFRUT CHILE S.A.',
-  departamento: 'Departamento de Operaciones',
-  titulo: 'PLANILLA EMBARQUE Y TEMPERATURA',
-  codigo: 'R-OPE-10',
-  version: '01',
-};
+// El diseño impreso está en src/plantilla/R-OPE-10.pdf (hoja 1: folios, hoja 2: embarque).
+export const EMPRESA = { nombre: 'HORTIFRUT CHILE S.A.' };
 
 export const EMBALAJES = ['Pinta', '12x18', '08x18'];
 
@@ -33,8 +28,8 @@ export const CAMPOS_EMBARQUE = [
   { id: 'agenteEmbarcador', label: 'Agente Embarcador' },
   { id: 'termografo1', label: 'N° Termógrafo' },
   { id: 'folioAsociado1', label: 'Folio asociado' },
-  { id: 'termografo2', label: 'N° Termógrafo (2)', impreso: 'N° Termógrafo' },
-  { id: 'folioAsociado2', label: 'Folio asociado (2)', impreso: 'Folio asociado' },
+  { id: 'termografo2', label: 'N° Termógrafo (2)' },
+  { id: 'folioAsociado2', label: 'Folio asociado (2)' },
 ];
 
 export const CAMPOS_DESPACHO = [

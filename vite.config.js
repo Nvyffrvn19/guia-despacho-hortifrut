@@ -8,7 +8,7 @@ const CSP = [
   "script-src 'self'",
   "style-src 'self'",
   "img-src 'self' data:",
-  "connect-src 'none'",
+  "connect-src 'self'", // solo para leer la planilla en blanco del propio sitio
   "frame-src blob:", // el PDF que se manda a imprimir
   "object-src 'none'",
   "base-uri 'none'",

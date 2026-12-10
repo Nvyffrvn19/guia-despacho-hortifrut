@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { imprimirPDF, puedeImprimirDirecto } from '../pdf/imprimir.js';
 
 // La librería de PDF es pesada: se descarga solo cuando se usa.
-const cargarPDF = () => import('../pdf/generarPDF.js');
+const cargarPDF = () => import('../pdf/pdfDeGuia.js');
 
 export default function Acciones({ guia, avisos, pendientes, bloqueados, onCambio, onLimpiar }) {
   const [error, setError] = useState('');
@@ -11,16 +11,21 @@ export default function Acciones({ guia, avisos, pendientes, bloqueados, onCambi
   const descargar = async () => {
     setError('');
     try {
-      const { crearPDF, nombreArchivo } = await cargarPDF();
-      crearPDF(guia).save(nombreArchivo(guia));
+      const { pdfDeGuia } = await cargarPDF();
+      const { blob, nombre } = await pdfDeGuia(guia);
+      const enlace = document.createElement('a');
+      enlace.href = URL.createObjectURL(blob);
+      enlace.download = nombre;
+      enlace.click();
+      setTimeout(() => URL.revokeObjectURL(enlace.href), 60_000);
     } catch {
       setError('No se pudo crear el PDF. Recarga la página e inténtalo otra vez.');
     }
   };
 
   const crearURL = async () => {
-    const { crearPDF } = await cargarPDF();
-    return crearPDF(guia).output('bloburl').toString();
+    const { pdfDeGuia } = await cargarPDF();
+    return URL.createObjectURL((await pdfDeGuia(guia)).blob);
   };
 
   const verEnPestana = async () => {
@@ -79,9 +84,9 @@ export default function Acciones({ guia, avisos, pendientes, bloqueados, onCambi
       {!bloqueado && !avisos.length && !pendientes.length && <p className="listo">Todo listo para imprimir.</p>}
       <label className="campo corto">
         <span>Tamaño de papel</span>
-        <select value={guia.papel} onChange={(e) => onCambio('papel', e.target.value)}>
+        <select value={guia.hoja} onChange={(e) => onCambio('hoja', e.target.value)}>
+          <option value="a4">A4 (original)</option>
           <option value="letter">Carta</option>
-          <option value="a4">A4</option>
         </select>
       </label>
       <div className="botones">

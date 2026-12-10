@@ -7,3 +7,5 @@ dist/
 *.pdf
 *.jpg
 *.jpeg
+# Excepción: la planilla en blanco sí va al repositorio
+!src/plantilla/*.pdf

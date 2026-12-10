@@ -1,7 +1,10 @@
 # Guía de Despacho
 
 Aplicación web (React + Vite) para llenar por teclado la planilla de embarque y temperatura
-y obtener un PDF de 2 páginas listo para imprimir.
+y obtener un PDF de 2 páginas listo para imprimir por ambos lados.
+Los datos se escriben sobre la planilla oficial en blanco: `src/plantilla/R-OPE-10.pdf`.
+Si la empresa cambia el formulario, hay que reemplazar ese archivo y ajustar las medidas en
+`src/pdf/generarPDF.js`.
 
 ## Publicar en GitHub Pages
 1. Crea un repositorio nuevo en GitHub (sin README).
@@ -35,7 +38,8 @@ Embalajes, plantas, rango de temperatura (fuera de él no se genera el PDF) y ca
 | `src/config` | Catálogos editables |
 | `src/domain` | Formatos y validaciones (con pruebas en `tests/`) |
 | `src/components` | Pantallas |
-| `src/pdf` | Diseño del PDF |
+| `src/pdf` | Escritura de datos sobre la planilla e impresión |
+| `src/plantilla` | Planilla oficial en blanco |
 
 ## Seguridad y privacidad
 - No hay servidor ni base de datos: la información no sale del navegador.
@@ -45,4 +49,4 @@ Embalajes, plantas, rango de temperatura (fuera de él no se genera el PDF) y ca
 - El borrador es por sitio: otras páginas publicadas bajo el mismo `TU_USUARIO.github.io`
   podrían leerlo. Publica ahí solo sitios de confianza.
 - GitHub Pages es público: cualquiera con el link ve el formulario vacío. No subas guías
-  ni fotos con datos reales, y confirma con tu empresa que se puede publicar el formato.
+  ni fotos con datos reales. La planilla en blanco y su logo están publicados con autorización.
