@@ -18,24 +18,36 @@ export default function Acciones({ guia, avisos, pendientes, bloqueados, onCambi
     }
   };
 
-  const imprimir = async () => {
+  const crearURL = async () => {
+    const { crearPDF } = await cargarPDF();
+    return crearPDF(guia).output('bloburl').toString();
+  };
+
+  const verEnPestana = async () => {
     setError('');
-    const directo = puedeImprimirDirecto();
-    // Si hace falta otra pestaña, se abre antes de esperar para que no la bloqueen.
-    const ventana = directo ? null : window.open('', '_blank');
-    if (!directo && !ventana) {
-      setError('El navegador bloqueó la pestaña. Usa "Descargar PDF".');
+    // La pestaña se abre antes de esperar, para que el navegador no la bloquee.
+    const ventana = window.open('', '_blank');
+    if (!ventana) {
+      setError('El navegador bloqueó la pestaña. Permite las ventanas emergentes de este sitio.');
       return;
     }
-    if (ventana) ventana.opener = null;
+    ventana.opener = null;
     try {
-      const { crearPDF } = await cargarPDF();
-      const url = crearPDF(guia).output('bloburl').toString();
-      if (ventana) ventana.location.href = url;
-      else await imprimirPDF(url);
+      ventana.location.href = await crearURL();
     } catch {
-      ventana?.close();
-      setError('No se pudo abrir la impresión. Usa "Descargar PDF".');
+      ventana.close();
+      setError('No se pudo crear el PDF. Recarga la página e inténtalo otra vez.');
+    }
+  };
+
+  const imprimir = async () => {
+    // En celulares no hay impresión directa: se muestra el PDF en otra pestaña.
+    if (!puedeImprimirDirecto()) return verEnPestana();
+    setError('');
+    try {
+      await imprimirPDF(await crearURL());
+    } catch {
+      setError('No se pudo abrir la impresión. Usa "Ver en pestaña nueva".');
     }
   };
 
@@ -73,14 +85,17 @@ export default function Acciones({ guia, avisos, pendientes, bloqueados, onCambi
         </select>
       </label>
       <div className="botones">
-        <button type="button" disabled={bloqueado} onClick={imprimir}>Imprimir</button>
+        <button type="button" disabled={bloqueado} onClick={verEnPestana}>
+          Ver en pestaña nueva
+        </button>
+        <button type="button" className="azul" disabled={bloqueado} onClick={imprimir}>Imprimir</button>
         <button type="button" className="secundario" disabled={bloqueado} onClick={descargar}>
           Descargar PDF
         </button>
         <button type="button" className="secundario" onClick={limpiar}>Nueva guía</button>
       </div>
       <p className="ayuda">
-        Imprimir no borra nada: puedes corregir un dato e imprimir otra vez.
+        Ver o imprimir no borra nada: puedes corregir un dato y volver a generarla.
       </p>
       {error && <p className="mensaje-error" role="alert">{error}</p>}
     </section>

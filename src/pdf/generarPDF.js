@@ -150,6 +150,7 @@ function identificacion(doc, guia) {
 
 export function crearPDF(guia) {
   const doc = new jsPDF({ unit: 'mm', format: guia.papel });
+  doc.setProperties({ title: nombreArchivo(guia).replace(/\.pdf$/, '') });
   doc.setLineWidth(0.3);
   planilla(doc, guia);
   doc.addPage();
