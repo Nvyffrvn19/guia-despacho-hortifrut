@@ -20,6 +20,13 @@ function ajustado(doc, valor, x, y, ancho, tamano = 11, opciones = {}) {
 
 const negrita = (doc, si = true) => doc.setFont('helvetica', si ? 'bold' : 'normal');
 
+/** Dato ingresado por el usuario: va en Times; lo impreso del formulario, en Helvetica. */
+function dato(doc, valor, x, y, ancho, tamano, opciones) {
+  doc.setFont('times', 'normal');
+  ajustado(doc, valor, x, y, ancho, tamano + 1, opciones); // Times se ve más chica
+  negrita(doc, false);
+}
+
 function planilla(doc, guia) {
   const ancho = doc.internal.pageSize.getWidth();
   const alto = doc.internal.pageSize.getHeight();
@@ -39,7 +46,7 @@ function planilla(doc, guia) {
   doc.text('Fecha:', ancho - MARGEN - 38, 31);
   doc.line(ancho - MARGEN - 25, 31.5, ancho - MARGEN, 31.5);
   negrita(doc, false);
-  doc.text(formatearFecha(guia.fecha), ancho - MARGEN - 12.5, 30.5, { align: 'center' });
+  dato(doc, formatearFecha(guia.fecha), ancho - MARGEN - 12.5, 30.5, 24, 10, { align: 'center' });
 
   const y0 = 34;
   const hCabecera = 7;
@@ -75,9 +82,9 @@ function planilla(doc, guia) {
       if (!f || (!f.folio && !f.temperatura)) continue;
       negrita(doc, false);
       const base = y + hFila / 2 + 1.6;
-      ajustado(doc, f.folio, x + 2, base, wFolio - 4, 13);
-      ajustado(doc, f.embalaje, xEmb + wEmb / 2, base, wEmb - 2, 11, { align: 'center' });
-      ajustado(doc, formatearTemperatura(f.temperatura), xTemp + wTemp / 2, base, wTemp - 2, 11, { align: 'center' });
+      dato(doc, f.folio, x + 2, base, wFolio - 4, 13);
+      dato(doc, f.embalaje, xEmb + wEmb / 2, base, wEmb - 2, 11, { align: 'center' });
+      dato(doc, formatearTemperatura(f.temperatura), xTemp + wTemp / 2, base, wTemp - 2, 11, { align: 'center' });
     }
     const yFin = y0 + hCabecera + filasPorColumna * hFila;
     doc.line(xEmb, y0, xEmb, yFin);
@@ -92,8 +99,8 @@ function planilla(doc, guia) {
   doc.line(ancho - MARGEN - 80, yPie - 4, ancho - MARGEN, yPie - 4);
   doc.text('Nombre y Firma Responsable', ancho - MARGEN - 40, yPie, { align: 'center' });
   negrita(doc, false);
-  ajustado(doc, guia.totalCajas, MARGEN + 75, yPie - 3.5, 36, 12, { align: 'center' });
-  ajustado(doc, guia.responsable, ancho - MARGEN - 40, yPie - 5.5, 76, 11, { align: 'center' });
+  dato(doc, guia.totalCajas, MARGEN + 75, yPie - 3.5, 36, 12, { align: 'center' });
+  dato(doc, guia.responsable, ancho - MARGEN - 40, yPie - 5.5, 76, 11, { align: 'center' });
 }
 
 function casilla(doc, x, y, marcada) {
@@ -128,7 +135,7 @@ function identificacion(doc, guia) {
   });
   doc.text('Fecha', xCaja + 43, 57);
   doc.rect(xCaja + 58, 52.5, 26, 6.5);
-  ajustado(doc, formatearFecha(guia.fecha), xCaja + 71, 57.2, 24, 11, { align: 'center' });
+  dato(doc, formatearFecha(guia.fecha), xCaja + 71, 57.2, 24, 11, { align: 'center' });
 
   const y0 = 68;
   const bloque = (x, titulo, campos, valores) => {
@@ -141,7 +148,7 @@ function identificacion(doc, guia) {
       negrita(doc, false);
       ajustado(doc, c.impreso ?? c.label, x + 2, y + 6.8, 27, 9);
       doc.rect(x + 30.5, y, 53, 8.5);
-      ajustado(doc, valores[c.id], x + 32.5, y + 5.9, 49, 11);
+      dato(doc, valores[c.id], x + 32.5, y + 5.9, 49, 11);
     });
   };
   bloque(x0, 'Datos Embarque', CAMPOS_EMBARQUE, guia.embarque);
