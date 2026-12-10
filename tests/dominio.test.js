@@ -5,7 +5,7 @@ import { formatearFecha, formatearRut, formatearTemperatura, rutValido } from '.
 import { foliosRepetidos, leerPegado, normalizarEmbalaje } from '../src/domain/folios.js';
 import { camposSinRellenar, conFecha, guiaVacia, palletsBloqueados, sanearGuia } from '../src/domain/guia.js';
 import { seccionActiva } from '../src/domain/navegacion.js';
-import { acortarFolio, leerExportacion } from '../src/domain/exportacion.js';
+import { acortarFolio, leerColumnas, leerExportacion } from '../src/domain/exportacion.js';
 import { crearPDF, nombreArchivo } from '../src/pdf/generarPDF.js';
 
 describe('formato', () => {
@@ -128,6 +128,22 @@ describe('Excel de exportación', () => {
   it('no duplica una fila pegada dos veces', () => {
     const una = fila('PO00000000001', 'BCC12510NFNFBP', '780460912001750002', '100');
     expect(leerExportacion(`${una}\n${una}`)[0].totalCajas).toBe(100);
+  });
+  it('combina las dos columnas y las ordena juntas', () => {
+    const { grupo, error } = leerColumnas(
+      'Unidad manipulación\n780460912001750002\n\n780460912001700001\n',
+      'Material\nBCC12510NFNFBP\n\nBOC08510NFNOBP\n');
+    expect(error).toBe('');
+    expect(grupo.pallets.map((p) => [p.folio, p.embalaje]))
+      .toEqual([['1700001', '08x18'], ['1750002', '12x18']]);
+  });
+  it('no asigna embalajes si las cantidades no calzan', () => {
+    const { grupo, error } = leerColumnas('1\n2\n3', '12x18\nPinta');
+    expect(error).toContain('folios: 3, embalajes: 2');
+    expect(grupo.pallets.every((p) => p.embalaje === '')).toBe(true);
+  });
+  it('deja en blanco un material desconocido', () => {
+    expect(leerColumnas('1', 'BOC12150NFNLMP').grupo.pallets[0].embalaje).toBe('');
   });
   it('ignora texto sin folios', () => {
     expect(leerExportacion('hola\tmundo')).toEqual([]);

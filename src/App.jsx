@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import Acciones from './components/Acciones.jsx';
 import Campos from './components/Campos.jsx';
 import Navegacion from './components/Navegacion.jsx';
@@ -10,6 +11,11 @@ import { useGuia } from './hooks/useGuia.js';
 export default function App() {
   const { guia: borrador, cambiar, cambiarEn, limpiar, ...tabla } = useGuia();
   const guia = conFecha(borrador);
+  const [numeroGuia, setNumeroGuia] = useState(0);
+  const nuevaGuia = () => {
+    limpiar();
+    setNumeroGuia((n) => n + 1); // vacía las casillas de pegado
+  };
 
   return (
     <>
@@ -31,7 +37,7 @@ export default function App() {
             onCambio={(c, v) => cambiarEn('embarque', c, v)} />
         </div>
         <div id="folios">
-          <Pallets filas={guia.filas} {...tabla} />
+          <Pallets key={numeroGuia} filas={guia.filas} {...tabla} />
         </div>
         <div id="imprimir">
           <section className="tarjeta">
@@ -51,7 +57,7 @@ export default function App() {
           </section>
           <Acciones guia={guia} avisos={revisarGuia(guia)}
             pendientes={camposSinRellenar(guia)}
-            bloqueados={palletsBloqueados(guia)} onCambio={cambiar} onLimpiar={limpiar} />
+            bloqueados={palletsBloqueados(guia)} onCambio={cambiar} onLimpiar={nuevaGuia} />
         </div>
       </main>
       <footer>Los datos quedan solo en este navegador; no se envían a ningún servidor.</footer>

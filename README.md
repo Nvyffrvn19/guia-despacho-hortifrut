@@ -30,7 +30,10 @@ npm run build   # versión de producción en dist/
 ```
 
 ## Cargar desde el Excel
-En **Folios**, pega las filas copiadas de la exportación. La web quita la parte repetida del folio,
+En **Folios**, pega la columna de folios en una casilla y la columna **Material** en la otra
+(las mismas filas). Si un material no se conoce, la web pregunta su embalaje y lo recuerda en ese
+navegador. Si pegas filas completas en la casilla de folios, además suma las cajas y anota la orden.
+La web quita la parte repetida del folio,
 ordena de menor a mayor, pone el embalaje según el material, suma las cajas y anota la orden.
 La temperatura se digita aparte. No subas exportaciones reales al repositorio.
 

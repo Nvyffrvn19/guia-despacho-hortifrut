@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { MAX_PALLETS, PALLETS_POR_DEFECTO } from '../config/catalogos.js';
 import { acortarFolio } from '../domain/exportacion.js';
-import { COLUMNAS, normalizarEmbalaje } from '../domain/folios.js';
+import { COLUMNAS } from '../domain/folios.js';
+import { embalajeDe } from '../domain/materiales.js';
 import { formatearTemperatura } from '../domain/formato.js';
 import { filaVacia, guiaVacia, MAX_TEXTO, sanearGuia } from '../domain/guia.js';
 
@@ -9,7 +10,7 @@ const CLAVE = 'guia-despacho:borrador:v1';
 
 const NORMALIZAR = {
   folio: acortarFolio,
-  embalaje: normalizarEmbalaje,
+  embalaje: (v) => embalajeDe(v) || v,
   temperatura: formatearTemperatura,
 };
 

@@ -3,6 +3,7 @@ import { EMBALAJES, MAX_PALLETS, TEMPERATURA } from '../config/catalogos.js';
 import { formatearTemperatura } from '../domain/formato.js';
 import { foliosRepetidos, leerPegado } from '../domain/folios.js';
 import { MAX_TEXTO, temperaturaFueraDeRango } from '../domain/guia.js';
+import { esEmbalajeConocido } from '../domain/materiales.js';
 import ImportarExcel from './ImportarExcel.jsx';
 
 const coma = (n) => n.toFixed(1).replace('.', ',');
@@ -39,8 +40,7 @@ export default function Pallets({ filas, cambiarFila, cantidadFilas, pegar, carg
       </div>
       <ImportarExcel cargarOrden={cargarOrden} />
       <p className="ayuda">
-        También puedes copiar una sola columna y pégala en la <strong>primera casilla</strong>: se rellena hacia abajo.
-        En T°, <strong>02</strong> es 0,2. Permitido: {coma(TEMPERATURA.min)} a {coma(TEMPERATURA.max)} °C.
+        Revisa la tabla y escribe las temperaturas. En T°, <strong>02</strong> es 0,2. Permitido: {coma(TEMPERATURA.min)} a {coma(TEMPERATURA.max)} °C.
       </p>
 
       <div className="columnas" ref={tabla}>
@@ -72,7 +72,7 @@ export default function Pallets({ filas, cambiarFila, cantidadFilas, pegar, carg
             <div className="celda" key={i}>
               {/* Es un input (no un select) para que se pueda pegar sobre él. */}
               <input {...celda(i, 'embalaje', 'Embalaje')} list="embalajes"
-                className={f.embalaje && !EMBALAJES.includes(f.embalaje) ? 'aviso' : ''}
+                className={f.embalaje && !esEmbalajeConocido(f.embalaje) ? 'aviso' : ''}
                 maxLength={20} autoComplete="off" />
             </div>
           ))}

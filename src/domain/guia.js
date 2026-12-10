@@ -1,9 +1,10 @@
 import {
   CAMPOS_DESPACHO, CAMPOS_EMBARQUE, MAX_PALLETS, PALLETS_POR_DEFECTO,
-  TEMPERATURA, TIPOS_TRASLADO, ATMOSFERAS, EMBALAJES,
+  TEMPERATURA, TIPOS_TRASLADO, ATMOSFERAS,
 } from '../config/catalogos.js';
 import { formatearTemperatura, hoyISO, leerTemperatura, rutValido } from './formato.js';
 import { foliosRepetidos } from './folios.js';
+import { esEmbalajeConocido } from './materiales.js';
 
 export const MAX_TEXTO = 60;
 
@@ -85,7 +86,7 @@ export function revisarGuia(guia) {
   const filas = (lista) => lista.map((f) => f.n).join(', ');
   const sinFolio = usadas.filter((f) => !f.folio);
   const sinTemp = usadas.filter((f) => !f.temperatura);
-  const raros = usadas.filter((f) => f.embalaje && !EMBALAJES.includes(f.embalaje));
+  const raros = usadas.filter((f) => f.embalaje && !esEmbalajeConocido(f.embalaje));
   if (sinFolio.length) avisos.push(`Sin folio en pallet: ${filas(sinFolio)}.`);
   if (sinTemp.length) avisos.push(`Sin temperatura en pallet: ${filas(sinTemp)}.`);
   if (raros.length) avisos.push(`Embalaje no reconocido en pallet: ${filas(raros)}.`);

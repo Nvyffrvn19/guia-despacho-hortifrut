@@ -131,9 +131,14 @@ input[readonly] { background: var(--hueso); color: var(--suave); }
   border: 0; opacity: 0; pointer-events: none;
 }
 .importar { background: var(--denim-claro); border-radius: 10px; padding: 12px; display: grid; gap: 10px; }
-.importar textarea { resize: none; border: 2px dashed var(--denim); }
+.casillas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.importar textarea { resize: vertical; border: 2px dashed var(--denim); font-size: 1rem; }
+.importar textarea:disabled { background: var(--hueso); }
+.material { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; font-size: 0.85rem; }
+.material input { width: 130px; padding: 5px 8px; }
+.ordenes button[aria-pressed='true'] { background: var(--denim); color: var(--blanco); }
+@media (max-width: 480px) { .casillas { grid-template-columns: 1fr; } }
 .importar .listo { background: var(--blanco); margin: 0; overflow-wrap: anywhere; }
-.importar ul { margin: 6px 0 0; padding-left: 18px; font-size: 0.85rem; }
 .importar .falta { color: #a3303c; font-weight: 600; }
 .ordenes { display: flex; flex-wrap: wrap; gap: 8px; }
 .ordenes p { width: 100%; margin: 0; font-weight: 600; }
