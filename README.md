@@ -29,6 +29,11 @@ npm run lint    # revisión de código
 npm run build   # versión de producción en dist/
 ```
 
+## Cargar desde el Excel
+En **Folios**, pega las filas copiadas de la exportación. La web quita la parte repetida del folio,
+ordena de menor a mayor, pone el embalaje según el material, suma las cajas y anota la orden.
+La temperatura se digita aparte. No subas exportaciones reales al repositorio.
+
 ## Ajustes
 Embalajes, plantas, rango de temperatura (fuera de él no se genera el PDF) y cantidad de pallets: `src/config/catalogos.js`.
 

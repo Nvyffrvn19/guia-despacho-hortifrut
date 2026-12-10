@@ -3,10 +3,11 @@ import { EMBALAJES, MAX_PALLETS, TEMPERATURA } from '../config/catalogos.js';
 import { formatearTemperatura } from '../domain/formato.js';
 import { foliosRepetidos, leerPegado } from '../domain/folios.js';
 import { MAX_TEXTO, temperaturaFueraDeRango } from '../domain/guia.js';
+import ImportarExcel from './ImportarExcel.jsx';
 
 const coma = (n) => n.toFixed(1).replace('.', ',');
 
-export default function Pallets({ filas, cambiarFila, cantidadFilas, pegar, embalajeATodos }) {
+export default function Pallets({ filas, cambiarFila, cantidadFilas, pegar, cargarOrden, embalajeATodos }) {
   const tabla = useRef(null);
   const repetidos = foliosRepetidos(filas);
   const llenos = filas.filter((f) => f.folio.trim()).length;
@@ -36,8 +37,9 @@ export default function Pallets({ filas, cambiarFila, cantidadFilas, pegar, emba
         <h2>Folios, embalaje y temperatura</h2>
         <span className="contador" aria-live="polite">{llenos} de {filas.length} folios</span>
       </div>
+      <ImportarExcel cargarOrden={cargarOrden} />
       <p className="ayuda">
-        Copia una columna y pégala en la <strong>primera casilla</strong>: se rellena hacia abajo.
+        También puedes copiar una sola columna y pégala en la <strong>primera casilla</strong>: se rellena hacia abajo.
         En T°, <strong>02</strong> es 0,2. Permitido: {coma(TEMPERATURA.min)} a {coma(TEMPERATURA.max)} °C.
       </p>
 

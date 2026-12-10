@@ -130,6 +130,13 @@ input[readonly] { background: var(--hueso); color: var(--suave); }
   position: fixed; right: 0; bottom: 0; width: 1px; height: 1px;
   border: 0; opacity: 0; pointer-events: none;
 }
+.importar { background: var(--denim-claro); border-radius: 10px; padding: 12px; display: grid; gap: 10px; }
+.importar textarea { resize: none; border: 2px dashed var(--denim); }
+.importar .listo { background: var(--blanco); margin: 0; overflow-wrap: anywhere; }
+.importar ul { margin: 6px 0 0; padding-left: 18px; font-size: 0.85rem; }
+.importar .falta { color: #a3303c; font-weight: 600; }
+.ordenes { display: flex; flex-wrap: wrap; gap: 8px; }
+.ordenes p { width: 100%; margin: 0; font-weight: 600; }
 .mensaje-error { color: #a3303c; font-weight: 600; }
 footer { text-align: center; color: var(--suave); font-size: 0.8rem; padding: 8px 16px 24px; }
 @media (max-width: 480px) {

@@ -6,6 +6,17 @@ export const EMPRESA = { nombre: 'HORTIFRUT CHILE S.A.' };
 
 export const EMBALAJES = ['Pinta', '12x18', '08x18'];
 
+// Parte inicial que se repite en todos los folios del Excel (junto con los ceros que siguen).
+export const PREFIJO_FOLIO = '780460912';
+
+// Embalaje según los 5 números del código de material (BCC 12510 NFNFBP).
+// Un código que no esté aquí se deja en blanco para completarlo a mano.
+export const EMBALAJE_POR_MATERIAL = {
+  12510: '12x18',
+  '08510': '08x18',
+  12002: 'Pinta',
+};
+
 export const PLANTA = 'GORBEA'; // Planta Origen y Planta HF son siempre la misma
 
 // Restricción: con una temperatura fuera de este rango no se puede generar el PDF.

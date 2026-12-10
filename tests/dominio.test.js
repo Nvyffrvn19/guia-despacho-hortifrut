@@ -5,6 +5,7 @@ import { formatearFecha, formatearRut, formatearTemperatura, rutValido } from '.
 import { foliosRepetidos, leerPegado, normalizarEmbalaje } from '../src/domain/folios.js';
 import { camposSinRellenar, conFecha, guiaVacia, palletsBloqueados, sanearGuia } from '../src/domain/guia.js';
 import { seccionActiva } from '../src/domain/navegacion.js';
+import { acortarFolio, leerExportacion } from '../src/domain/exportacion.js';
 import { crearPDF, nombreArchivo } from '../src/pdf/generarPDF.js';
 
 describe('formato', () => {
@@ -96,5 +97,39 @@ describe('navegación', () => {
     expect(seccionActiva([100, 500, 900], 90, false)).toBe(0);
     expect(seccionActiva([-400, 60, 460], 90, false)).toBe(1);
     expect(seccionActiva([-800, -300, 200], 90, true)).toBe(2);
+  });
+});
+
+describe('Excel de exportación', () => {
+  // Datos inventados con el mismo formato de columnas.
+  const fila = (po, material, folio, cajas) =>
+    [po, 'SEA', '1077', material, '0009', folio, 'CLIENTE', 'USDA', cajas, '', '6', '709,500'].join('\t');
+  const texto = [
+    'PO Venta\tClase\tCentro\tMaterial',
+    fila('PO00000000001', 'BCC12510NFNFBP', '780460912001750002', '100'),
+    fila('PO00000000001', 'BOC08510NFNOBP', '780460912001700001', '1,200'),
+    fila('PO00000000001', 'BOC12150NFNLMP', '78046091201900003', '300'),
+    'PO00000000001 (3)\t\t\t\t\t\t\t\t1600',
+    fila('PO00000000002', 'BOC12002NFNOBP', '780460912001700009', '204'),
+  ].join('\r\n');
+
+  it('quita lo que se repite en el folio', () => {
+    expect(acortarFolio('780460912001000123')).toBe('1000123');
+    expect(acortarFolio('78046091201000045')).toBe('1000045');
+    expect(acortarFolio('1000123')).toBe('1000123');
+  });
+  it('separa por orden, ordena de menor a mayor y suma cajas', () => {
+    const [uno, dos] = leerExportacion(texto);
+    expect(uno.pallets.map((p) => p.folio)).toEqual(['1700001', '1750002', '1900003']);
+    expect(uno.pallets.map((p) => p.embalaje)).toEqual(['08x18', '12x18', '']);
+    expect(uno.totalCajas).toBe(1600);
+    expect(dos.pallets[0].embalaje).toBe('Pinta');
+  });
+  it('no duplica una fila pegada dos veces', () => {
+    const una = fila('PO00000000001', 'BCC12510NFNFBP', '780460912001750002', '100');
+    expect(leerExportacion(`${una}\n${una}`)[0].totalCajas).toBe(100);
+  });
+  it('ignora texto sin folios', () => {
+    expect(leerExportacion('hola\tmundo')).toEqual([]);
   });
 });

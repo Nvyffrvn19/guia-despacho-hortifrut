@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { MAX_PALLETS } from '../config/catalogos.js';
+import { MAX_PALLETS, PALLETS_POR_DEFECTO } from '../config/catalogos.js';
+import { acortarFolio } from '../domain/exportacion.js';
 import { COLUMNAS, normalizarEmbalaje } from '../domain/folios.js';
 import { formatearTemperatura } from '../domain/formato.js';
 import { filaVacia, guiaVacia, MAX_TEXTO, sanearGuia } from '../domain/guia.js';
@@ -7,7 +8,7 @@ import { filaVacia, guiaVacia, MAX_TEXTO, sanearGuia } from '../domain/guia.js';
 const CLAVE = 'guia-despacho:borrador:v1';
 
 const NORMALIZAR = {
-  folio: (v) => v,
+  folio: acortarFolio,
   embalaje: normalizarEmbalaje,
   temperatura: formatearTemperatura,
 };
@@ -70,7 +71,25 @@ export function useGuia() {
   const embalajeATodos = (embalaje) =>
     setGuia((g) => ({ ...g, filas: g.filas.map((f) => ({ ...f, embalaje })) }));
 
+  /** Carga una orden leída del Excel; conserva las temperaturas de folios ya digitados. */
+  const cargarOrden = ({ orden, pallets, totalCajas }) =>
+    setGuia((g) => {
+      const temperaturas = new Map(g.filas.map((f) => [f.folio, f.temperatura]));
+      const filas = Array.from({ length: Math.max(PALLETS_POR_DEFECTO, pallets.length) }, (_, i) => {
+        const p = pallets[i];
+        return p
+          ? { folio: p.folio, embalaje: p.embalaje, temperatura: temperaturas.get(p.folio) ?? '' }
+          : filaVacia();
+      });
+      return {
+        ...g,
+        filas,
+        totalCajas: totalCajas ? String(totalCajas) : g.totalCajas,
+        despacho: orden ? { ...g.despacho, ordenPedido: orden } : g.despacho,
+      };
+    });
+
   const limpiar = () => setGuia(guiaVacia());
 
-  return { guia, cambiar, cambiarEn, cambiarFila, cantidadFilas, pegar, embalajeATodos, limpiar };
+  return { guia, cambiar, cambiarEn, cambiarFila, cantidadFilas, pegar, cargarOrden, embalajeATodos, limpiar };
 }
