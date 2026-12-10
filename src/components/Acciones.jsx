@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { imprimirPDF, puedeImprimirDirecto } from '../pdf/imprimir.js';
 
 // La librería de PDF es pesada: se descarga solo cuando se usa.
 const cargarPDF = () => import('../pdf/generarPDF.js');
@@ -19,19 +20,22 @@ export default function Acciones({ guia, avisos, pendientes, bloqueados, onCambi
 
   const imprimir = async () => {
     setError('');
-    // La pestaña se abre antes de esperar, para que el navegador no la bloquee.
-    const ventana = window.open('', '_blank');
-    if (!ventana) {
+    const directo = puedeImprimirDirecto();
+    // Si hace falta otra pestaña, se abre antes de esperar para que no la bloqueen.
+    const ventana = directo ? null : window.open('', '_blank');
+    if (!directo && !ventana) {
       setError('El navegador bloqueó la pestaña. Usa "Descargar PDF".');
       return;
     }
-    ventana.opener = null;
+    if (ventana) ventana.opener = null;
     try {
       const { crearPDF } = await cargarPDF();
-      ventana.location.href = crearPDF(guia).output('bloburl').toString();
+      const url = crearPDF(guia).output('bloburl').toString();
+      if (ventana) ventana.location.href = url;
+      else await imprimirPDF(url);
     } catch {
-      ventana.close();
-      setError('No se pudo crear el PDF. Recarga la página e inténtalo otra vez.');
+      ventana?.close();
+      setError('No se pudo abrir la impresión. Usa "Descargar PDF".');
     }
   };
 
@@ -69,12 +73,14 @@ export default function Acciones({ guia, avisos, pendientes, bloqueados, onCambi
         </select>
       </label>
       <div className="botones">
-        <button type="button" disabled={bloqueado} onClick={descargar}>Descargar PDF</button>
-        <button type="button" className="azul" disabled={bloqueado} onClick={imprimir}>Ver e imprimir</button>
+        <button type="button" disabled={bloqueado} onClick={imprimir}>Imprimir</button>
+        <button type="button" className="secundario" disabled={bloqueado} onClick={descargar}>
+          Descargar PDF
+        </button>
         <button type="button" className="secundario" onClick={limpiar}>Nueva guía</button>
       </div>
       <p className="ayuda">
-        Generar el PDF no borra nada: puedes corregir un dato y generarlo otra vez.
+        Imprimir no borra nada: puedes corregir un dato e imprimir otra vez.
       </p>
       {error && <p className="mensaje-error" role="alert">{error}</p>}
     </section>

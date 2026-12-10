@@ -9,6 +9,7 @@ const CSP = [
   "style-src 'self'",
   "img-src 'self' data:",
   "connect-src 'none'",
+  "frame-src blob:", // el PDF que se manda a imprimir
   "object-src 'none'",
   "base-uri 'none'",
   "form-action 'none'",
