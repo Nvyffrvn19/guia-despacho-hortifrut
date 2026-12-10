@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { formatearFecha, formatearRut, formatearTemperatura, rutValido } from '../src/domain/formato.js';
 import { foliosRepetidos, leerPegado, normalizarEmbalaje } from '../src/domain/folios.js';
 import { camposSinRellenar, conFecha, guiaVacia, palletsBloqueados, sanearGuia } from '../src/domain/guia.js';
+import { seccionActiva } from '../src/domain/navegacion.js';
 import { crearPDF, nombreArchivo } from '../src/pdf/generarPDF.js';
 
 describe('formato', () => {
@@ -72,5 +73,13 @@ describe('guía', () => {
     g.despacho.ordenPedido = 'PO.000000/54';
     expect(crearPDF(g).getNumberOfPages()).toBe(2);
     expect(nombreArchivo(g)).toBe(`guia_PO.00000054_${g.fecha}.pdf`);
+  });
+});
+
+describe('navegación', () => {
+  it('marca la sección que está bajo la barra', () => {
+    expect(seccionActiva([100, 500, 900], 90, false)).toBe(0);
+    expect(seccionActiva([-400, 60, 460], 90, false)).toBe(1);
+    expect(seccionActiva([-800, -300, 200], 90, true)).toBe(2);
   });
 });
