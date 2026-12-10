@@ -71,7 +71,10 @@ describe('guía', () => {
   it('genera un PDF de dos páginas', () => {
     const g = conFecha(guiaVacia());
     g.despacho.ordenPedido = 'PO.000000/54';
-    expect(crearPDF(g).getNumberOfPages()).toBe(2);
+    const doc = crearPDF(g);
+    expect(doc.getNumberOfPages()).toBe(2);
+    expect(doc.output()).toContain('/Duplex /DuplexFlipLongEdge');
+    expect(doc.output()).toContain('/PrintScaling /None');
     expect(nombreArchivo(g)).toBe(`guia_PO.00000054_${g.fecha}.pdf`);
   });
 });

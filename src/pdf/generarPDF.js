@@ -151,6 +151,8 @@ function identificacion(doc, guia) {
 export function crearPDF(guia) {
   const doc = new jsPDF({ unit: 'mm', format: guia.papel });
   doc.setProperties({ title: nombreArchivo(guia).replace(/\.pdf$/, '') });
+  // Sugiere al visor: una hoja por ambos lados (giro por el borde largo) y tamaño real.
+  doc.viewerPreferences({ Duplex: 'DuplexFlipLongEdge', PrintScaling: 'None' });
   doc.setLineWidth(0.3);
   planilla(doc, guia);
   doc.addPage();
