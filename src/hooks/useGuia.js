@@ -1,0 +1,76 @@
+import { useEffect, useState } from 'react';
+import { MAX_PALLETS } from '../config/catalogos.js';
+import { COLUMNAS, normalizarEmbalaje } from '../domain/folios.js';
+import { formatearTemperatura } from '../domain/formato.js';
+import { filaVacia, guiaVacia, MAX_TEXTO, sanearGuia } from '../domain/guia.js';
+
+const CLAVE = 'guia-despacho:borrador:v1';
+
+const NORMALIZAR = {
+  folio: (v) => v,
+  embalaje: normalizarEmbalaje,
+  temperatura: formatearTemperatura,
+};
+
+function cargar() {
+  try {
+    return sanearGuia(JSON.parse(localStorage.getItem(CLAVE)));
+  } catch {
+    return guiaVacia();
+  }
+}
+
+/** Estado de la guía con borrador automático en este navegador. */
+export function useGuia() {
+  const [guia, setGuia] = useState(cargar);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CLAVE, JSON.stringify(guia));
+    } catch {
+      // Navegación privada o almacenamiento bloqueado: se sigue sin borrador.
+    }
+  }, [guia]);
+
+  const cambiar = (campo, valor) => setGuia((g) => ({ ...g, [campo]: valor }));
+
+  const cambiarEn = (grupo, campo, valor) =>
+    setGuia((g) => ({ ...g, [grupo]: { ...g[grupo], [campo]: valor } }));
+
+  const cambiarFila = (i, campo, valor) =>
+    setGuia((g) => ({
+      ...g,
+      filas: g.filas.map((f, j) => (j === i ? { ...f, [campo]: valor } : f)),
+    }));
+
+  const cantidadFilas = (n) =>
+    setGuia((g) => {
+      const total = Math.min(MAX_PALLETS, Math.max(1, n));
+      const filas = Array.from({ length: total }, (_, i) =>
+        g.filas[i] ?? filaVacia());
+      return { ...g, filas };
+    });
+
+  /** Escribe un bloque pegado desde la fila y columna indicadas. */
+  const pegar = (matriz, fila, columna) =>
+    setGuia((g) => {
+      const filas = g.filas.map((f) => ({ ...f }));
+      const inicio = COLUMNAS.indexOf(columna);
+      matriz.slice(0, MAX_PALLETS - fila).forEach((valores, k) => {
+        const i = fila + k;
+        while (filas.length <= i) filas.push(filaVacia());
+        valores.slice(0, COLUMNAS.length - inicio).forEach((v, j) => {
+          const col = COLUMNAS[inicio + j];
+          filas[i][col] = NORMALIZAR[col](v).slice(0, MAX_TEXTO);
+        });
+      });
+      return { ...g, filas };
+    });
+
+  const embalajeATodos = (embalaje) =>
+    setGuia((g) => ({ ...g, filas: g.filas.map((f) => ({ ...f, embalaje })) }));
+
+  const limpiar = () => setGuia(guiaVacia());
+
+  return { guia, cambiar, cambiarEn, cambiarFila, cantidadFilas, pegar, embalajeATodos, limpiar };
+}

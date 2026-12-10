@@ -1,0 +1,48 @@
+# Guía de Despacho
+
+Aplicación web (React + Vite) para llenar por teclado la planilla de embarque y temperatura
+y obtener un PDF de 2 páginas listo para imprimir.
+
+## Publicar en GitHub Pages
+1. Crea un repositorio nuevo en GitHub (sin README).
+2. Sube el contenido de esta carpeta a la rama `main`, incluida la carpeta oculta `.github`:
+   ```bash
+   git init -b main
+   git add .
+   git commit -m "Primera versión"
+   git remote add origin https://github.com/Nvyffrvn19/guia-despacho-hortifrut.git
+   git push -u origin main
+   ```
+3. En el repositorio: **Settings → Pages → Source: GitHub Actions**.
+4. En **Actions**, espera el check verde (si falló antes del paso 3, usa *Re-run all jobs*).
+   El link queda en `https://nvyffrvn19.github.io/guia-despacho-hortifrut/`.
+
+## Desarrollo local (Node 22.12 o superior)
+```bash
+npm install
+npm run dev     # abre el sitio en tu equipo
+npm test        # pruebas
+npm run lint    # revisión de código
+npm run build   # versión de producción en dist/
+```
+
+## Ajustes
+Embalajes, plantas, rango de temperatura (fuera de él no se genera el PDF) y cantidad de pallets: `src/config/catalogos.js`.
+
+## Estructura
+| Carpeta | Contenido |
+|---|---|
+| `src/config` | Catálogos editables |
+| `src/domain` | Formatos y validaciones (con pruebas en `tests/`) |
+| `src/components` | Pantallas |
+| `src/pdf` | Diseño del PDF |
+
+## Seguridad y privacidad
+- No hay servidor ni base de datos: la información no sale del navegador.
+- La producción incluye una Content Security Policy que bloquea conexiones externas.
+- El borrador (incluye RUT y teléfono del chofer) se guarda en `localStorage`.
+  En un computador compartido, usa **Nueva guía** al terminar.
+- El borrador es por sitio: otras páginas publicadas bajo el mismo `TU_USUARIO.github.io`
+  podrían leerlo. Publica ahí solo sitios de confianza.
+- GitHub Pages es público: cualquiera con el link ve el formulario vacío. No subas guías
+  ni fotos con datos reales, y confirma con tu empresa que se puede publicar el formato.

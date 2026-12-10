@@ -1,0 +1,28 @@
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+
+// La política de seguridad (CSP) solo se inyecta en producción:
+// el servidor de desarrollo necesita scripts en línea para recargar.
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self'",
+  "img-src 'self' data:",
+  "connect-src 'none'",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "form-action 'none'",
+].join('; ');
+
+const csp = () => ({
+  name: 'csp',
+  apply: 'build',
+  transformIndexHtml: () => [
+    { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CSP }, injectTo: 'head-prepend' },
+  ],
+});
+
+export default defineConfig({
+  base: './', // funciona en https://usuario.github.io/<cualquier-nombre-de-repo>/
+  plugins: [react(), csp()],
+});
