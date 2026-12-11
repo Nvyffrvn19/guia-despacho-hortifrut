@@ -1,119 +1,113 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { claveContenedor } from '../domain/camioneros.js';
-import { conexionGuardada, crearEnlaceChofer, guardarConexion, llamar } from '../domain/nube.js';
+import { crearEnlaceChofer, mensajeDeError } from '../domain/enlace.js';
+import { supabase } from '../domain/supabase.js';
 
-/** Base de datos en línea. Los registros viven solo en memoria. */
+const COLUMNAS = 'nombre, rut, telefono, patente_camion, patente_chasis, sello, contenedor, empresa, creado';
+const fecha = (iso) => new Date(iso).toLocaleDateString('es-CL', { day: '2-digit', month: '2-digit', year: 'numeric' });
+const aRegistro = (f) => ({
+  nombre: f.nombre, rut: f.rut, telefono: f.telefono, patenteCamion: f.patente_camion,
+  patenteChasis: f.patente_chasis, sello: f.sello, contenedor: f.contenedor, empresa: f.empresa, fecha: fecha(f.creado),
+});
+
+/** Camioneros en la base compartida. El orden es del más antiguo al más nuevo. */
 export function useNube(contenedor, alEncontrar) {
-  const [conexion, setConexion] = useState(conexionGuardada);
   const [registros, setRegistros] = useState([]);
   const [error, setError] = useState('');
-  const [cargando, setCargando] = useState(() => Boolean(conexionGuardada()));
-  const [terminada, setTerminada] = useState('');
+  const [cargando, setCargando] = useState(true);
   const [revision, setRevision] = useState(0);
+  const [terminada, setTerminada] = useState('');
   const aviso = useRef(alEncontrar);
-  const revisar = useCallback(() => setRevision((n) => n + 1), []);
+  useEffect(() => { aviso.current = alEncontrar; });
 
-  // El chofer puede registrarse mientras la página sigue abierta: al volver a ella se busca otra vez.
+  const leer = useCallback(async () => {
+    const { data, error: fallo } = await supabase.from('camioneros').select(COLUMNAS)
+      .order('creado', { ascending: false }).limit(300);
+    if (fallo) throw fallo;
+    return data.map(aRegistro).reverse();
+  }, []);
+
+  const actualizar = useCallback(async () => {
+    setCargando(true);
+    try {
+      setRegistros(await leer());
+      setError('');
+    } catch (e) {
+      setError(mensajeDeError(e));
+    } finally {
+      setCargando(false);
+    }
+  }, [leer]);
+
+  useEffect(() => { Promise.resolve().then(actualizar); }, [actualizar]);
+
+  /** Relee sin mostrar "cargando": para avisar de camiones recién registrados. */
+  const refrescar = useCallback(async () => {
+    try {
+      const lista = await leer();
+      setRegistros(lista);
+      setError('');
+      aviso.current(lista);
+    } catch (e) {
+      setError(mensajeDeError(e));
+    }
+  }, [leer]);
+
+  const revisar = useCallback(() => setRevision((n) => n + 1), []);
   useEffect(() => {
     window.addEventListener('focus', revisar);
     return () => window.removeEventListener('focus', revisar);
   }, [revisar]);
 
-  useEffect(() => { aviso.current = alEncontrar; });
-
-  const actualizar = useCallback(async (c) => {
-    setError('');
-    setCargando(true);
-    try {
-      const { registros: lista } = await llamar(c, 'listar');
-      setRegistros(lista);
-      return true;
-    } catch (e) {
-      setError(e.message);
-      return false;
-    } finally {
-      setCargando(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    const guardada = conexionGuardada();
-    if (!guardada) return;
-    llamar(guardada, 'listar')
-      .then((r) => setRegistros(r.registros), (e) => setError(e.message))
-      .finally(() => setCargando(false));
-  }, []);
-
-  // Se consulta la hoja al escribir un contenedor, al abrir una guía guardada y al volver a la página.
-  // "Buscando" se deduce: hay una búsqueda pedida que todavía no termina.
+  // Al escribir un contenedor completo se consulta la base (puede estar más al día que la lista).
   const clave = claveContenedor(contenedor);
-  const peticion = conexion && clave.length >= 11 ? `${clave}|${revision}` : '';
-
+  const peticion = clave.length >= 11 ? `${clave}|${revision}` : '';
   useEffect(() => {
     if (!peticion) return undefined;
     let vigente = true;
     const espera = setTimeout(async () => {
       try {
-        const { registro } = await llamar(conexion, 'buscar', { contenedor: clave });
-        if (vigente && registro) {
-          setRegistros((lista) => [...lista.filter((r) => r.contenedor !== clave), registro]);
+        const { data, error: fallo } = await supabase.from('camioneros').select(COLUMNAS)
+          .eq('contenedor', clave).order('creado', { ascending: false }).limit(1);
+        if (fallo) throw fallo;
+        if (vigente && data.length) {
+          const registro = aRegistro(data[0]);
+          setRegistros((l) => [...l.filter((r) => r.contenedor !== clave), registro]);
           aviso.current([registro]);
         }
         if (vigente) setError('');
       } catch (e) {
-        if (vigente) setError(e.message);
+        if (vigente) setError(mensajeDeError(e));
       } finally {
         if (vigente) setTerminada(peticion);
       }
     }, 500);
-    return () => {
-      vigente = false;
-      clearTimeout(espera);
-    };
-  }, [conexion, clave, peticion]);
+    return () => { vigente = false; clearTimeout(espera); };
+  }, [clave, peticion]);
 
-  /** Relee la hoja sin mostrar "cargando": para avisar de camiones recién registrados. */
-  const refrescar = useCallback(async () => {
-    if (!conexion) return;
-    try {
-      const { registros: lista } = await llamar(conexion, 'listar');
-      setRegistros(lista);
-      setError('');
-      aviso.current(lista);
-    } catch (e) {
-      setError(e.message);
-    }
-  }, [conexion]);
-
-  const conectar = async (nueva) => {
-    const limpia = { url: nueva.url.trim(), clave: nueva.clave.trim() };
-    if (!(await actualizar(limpia))) return;
-    guardarConexion(limpia);
-    setConexion(limpia);
-  };
-
-  const desconectar = () => {
-    guardarConexion(null);
-    setConexion(null);
-    setRegistros([]);
-    setError('');
-    setCargando(false);
-  };
-
-  const registrar = async (datos) => {
-    const { registro } = await llamar(conexion, 'guardar', { datos });
-    setRegistros((lista) => [...lista, registro]);
-    return registro;
+  const registrar = async (d) => {
+    const { error: fallo } = await supabase.from('camioneros').insert({
+      nombre: d.nombre, rut: d.rut, telefono: d.telefono, patente_camion: d.patenteCamion,
+      patente_chasis: d.patenteChasis, sello: d.sello, contenedor: d.contenedor, empresa: d.empresa,
+    });
+    if (fallo) throw new Error(mensajeDeError(fallo));
+    setRegistros(await leer());
+    return { ...d, contenedor: claveContenedor(d.contenedor) };
   };
 
   const enlaceChofer = async () => {
-    const { claveEnvio } = await llamar(conexion, 'enlace');
-    const base = window.location.origin + window.location.pathname;
-    return crearEnlaceChofer(base, conexion.url, claveEnvio);
+    const { data, error: fallo } = await supabase.rpc('crear_enlace_chofer');
+    if (fallo) throw new Error(mensajeDeError(fallo));
+    return crearEnlaceChofer(window.location.origin + window.location.pathname, data);
+  };
+
+  const anularEnlaces = async () => {
+    const { error: fallo } = await supabase.rpc('anular_enlaces_chofer');
+    if (fallo) throw new Error(mensajeDeError(fallo));
   };
 
   return {
-    refrescar, revisar, enlaceChofer, conectada: Boolean(conexion), registros, error, cargando, buscando: Boolean(peticion) && terminada !== peticion,
-    conectar, desconectar, registrar, actualizar: () => actualizar(conexion),
+    conectada: true, registros, error, cargando, buscando: Boolean(peticion) && terminada !== peticion,
+    actualizar, refrescar, revisar, registrar, enlaceChofer, anularEnlaces,
   };
 }

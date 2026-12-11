@@ -1,6 +1,9 @@
 // Guías preparadas para imprimir otro día. Quedan solo en este navegador y vencen solas.
 import { sanearGuia } from './guia.js';
 
+const canonico = (v) => JSON.stringify(v, (_, x) => (x && typeof x === 'object' && !Array.isArray(x)
+  ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, x[k]])) : x));
+
 export const VIGENCIA_DIAS = 2;
 export const CLAVE_GUARDADAS = 'guia-despacho:guardadas:v1';
 
@@ -28,7 +31,7 @@ export const conGuia = (lista, guia, ahora = Date.now()) =>
 /** ¿Hay en pantalla algo escrito que se perdería al abrir otra guía? */
 export function sinGuardar(guia, lista) {
   const guardada = lista.find((e) => e.guia.id === guia.id);
-  if (guardada) return JSON.stringify(sanearGuia(guia)) !== JSON.stringify(guardada.guia);
+  if (guardada) return canonico(sanearGuia(guia)) !== canonico(guardada.guia);
   return Boolean(guia.traslado || guia.totalCajas || guia.responsable
     || guia.filas.some((f) => f.folio || f.temperatura)
     || guia.despacho.ordenPedido || guia.despacho.contenedor || guia.embarque.booking);

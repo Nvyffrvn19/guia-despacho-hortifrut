@@ -8,8 +8,8 @@ const CSP = [
   "script-src 'self'",
   "style-src 'self'",
   "img-src 'self' data:",
-  // El propio sitio (planilla en blanco) y la hoja de Google de camioneros.
-  "connect-src 'self' https://script.google.com https://script.googleusercontent.com",
+  // El propio sitio (planilla en blanco) y la base de datos.
+  "connect-src 'self' https://*.supabase.co",
   "frame-src blob:", // el PDF que se manda a imprimir
   "object-src 'none'",
   "base-uri 'none'",

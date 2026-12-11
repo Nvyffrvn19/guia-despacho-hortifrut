@@ -14,12 +14,13 @@
     "lint": "eslint ."
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
     "pdf-lib": "^1.17.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "read-excel-file": "^9.3.25"
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "@eslint/js": "^10.0.1",
     "@vitejs/plugin-react": "^6.3.1",
     "eslint": "^10.16.0",
