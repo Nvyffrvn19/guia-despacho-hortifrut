@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Acciones from './components/Acciones.jsx';
+import AvisoCamion from './components/AvisoCamion.jsx';
 import Camioneros from './components/Camioneros.jsx';
 import Campos from './components/Campos.jsx';
 import ConexionNube from './components/ConexionNube.jsx';
@@ -39,6 +40,7 @@ export default function App() {
     window.scrollTo(0, 0);
   };
   const guardadas = useGuardadas();
+  const [avisoDe, setAvisoDe] = useState(''); // id de la guía guardada recién abierta
   const guardarGuia = () => {
     // Se guarda sin fecha fija: al imprimirla otro día saldrá la fecha de ese día.
     const conId = { ...borrador, id: borrador.id || crypto.randomUUID() };
@@ -55,6 +57,7 @@ export default function App() {
       setNumeroGuia((n) => n + 1);
     }
     nube.revisar(); // el chofer pudo registrarse después de guardarla
+    setAvisoDe(elegida.id);
     ir('guia');
   };
   const usarEnGuia = (contenedor) => {
@@ -129,6 +132,11 @@ export default function App() {
               && !sinGuardar(borrador, guardadas.lista)} />
         </div>
       </main>
+      {vista === 'guia' && avisoDe && avisoDe === borrador.id && (
+        <AvisoCamion contenedor={guia.despacho.contenedor} registros={registros}
+          conectada={nube.conectada} buscando={nube.buscando} error={nube.error}
+          onReintentar={nube.revisar} onCerrar={() => setAvisoDe('')} />
+      )}
       <footer>
         {nube.conectada
           ? 'La guía queda en este navegador. Los camioneros se guardan en tu hoja de Google.'

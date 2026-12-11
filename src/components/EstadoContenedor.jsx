@@ -32,7 +32,7 @@ export default function EstadoContenedor({ contenedor, registros, enLinea, busca
   return (
     <p className="ayuda" role="status">
       {claveContenedor(contenedor).length >= 11
-        ? 'Ese contenedor no está registrado. Regístralo o escribe los datos a mano.'
+        ? 'Todavía no hay un camión registrado para este contenedor. Puedes esperar su registro o escribir los datos a mano.'
         : 'Escribe el N° Contenedor completo y se rellenan los datos del chofer.'}
     </p>
   );

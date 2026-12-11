@@ -194,6 +194,17 @@ footer { text-align: center; color: var(--suave); font-size: 0.8rem; padding: 8p
 button:disabled { opacity: 0.55; cursor: not-allowed; }
 .sin-conexion { margin: 0; padding: 10px 16px; text-align: center; background: var(--ambar); font-weight: 600; }
 .arranque { text-align: center; padding: 48px 16px; }
+.aviso-camion {
+  position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 20;
+  width: min(640px, calc(100vw - 24px)); box-sizing: border-box;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px;
+  background: var(--blanco); border: 1px solid var(--borde); border-left: 6px solid var(--denim);
+  border-radius: 10px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+}
+.aviso-camion p { flex: 1 1 240px; margin: 0; }
+.aviso-camion strong { display: block; }
+.aviso-camion.listo { border-left-color: #2e7d4f; background: #edf7f0; }
+.aviso-camion.error { border-left-color: var(--fresa); background: var(--fresa-claro); }
 .consentimiento { display: flex; align-items: flex-start; gap: 10px; margin-top: 14px; font-size: 0.9rem; }
 .consentimiento input { width: 20px; height: 20px; flex: none; margin: 0; }
 .guardado { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
