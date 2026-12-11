@@ -2,6 +2,7 @@ import { useRef } from 'react';
 
 export const VISTAS = [
   { id: 'guia', nombre: 'Guía de Despacho' },
+  { id: 'guardadas', nombre: 'Guías guardadas' },
   { id: 'camioneros', nombre: 'Camioneros' },
 ];
 

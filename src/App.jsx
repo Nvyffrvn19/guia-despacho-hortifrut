@@ -4,20 +4,23 @@ import Camioneros from './components/Camioneros.jsx';
 import Campos from './components/Campos.jsx';
 import ConexionNube from './components/ConexionNube.jsx';
 import EstadoContenedor from './components/EstadoContenedor.jsx';
+import GuiasGuardadas from './components/GuiasGuardadas.jsx';
 import Menu, { VISTAS } from './components/Menu.jsx';
 import Navegacion from './components/Navegacion.jsx';
 import Pallets from './components/Pallets.jsx';
 import RegistroCamionero from './components/RegistroCamionero.jsx';
 import Traslado from './components/Traslado.jsx';
 import { CAMPOS_DESPACHO, CAMPOS_EMBARQUE, EMPRESA } from './config/catalogos.js';
+import { sinGuardar } from './domain/guardadas.js';
 import { camposSinRellenar, conFecha, MAX_TEXTO, palletsBloqueados, revisarGuia } from './domain/guia.js';
 import { useCamioneros } from './hooks/useCamioneros.js';
+import { useGuardadas } from './hooks/useGuardadas.js';
 import { useGuia } from './hooks/useGuia.js';
 import { useNube } from './hooks/useNube.js';
 
 export default function App() {
   const {
-    guia: borrador, cambiar, cambiarEn, cambiarContenedor, refrescarChofer, limpiar, ...tabla
+    guia: borrador, cambiar, cambiarEn, cambiarContenedor, refrescarChofer, limpiar, abrir, ...tabla
   } = useGuia();
   const camioneros = useCamioneros(refrescarChofer);
   const nube = useNube(borrador.despacho.contenedor, refrescarChofer);
@@ -34,6 +37,24 @@ export default function App() {
   const ir = (destino) => {
     setVista(destino);
     window.scrollTo(0, 0);
+  };
+  const guardadas = useGuardadas();
+  const guardarGuia = () => {
+    // Se guarda sin fecha fija: al imprimirla otro día saldrá la fecha de ese día.
+    const conId = { ...borrador, id: borrador.id || crypto.randomUUID() };
+    if (!guardadas.guardar(conId)) return false;
+    cambiar('id', conId.id);
+    return true;
+  };
+  const abrirGuardada = (elegida) => {
+    if (elegida.id !== borrador.id && sinGuardar(borrador, guardadas.lista)
+      && !window.confirm('La guía en pantalla tiene datos sin guardar y se perderán. ¿Abrir la otra?')) return;
+    if (elegida.id !== borrador.id) {
+      abrir(elegida);
+      refrescarChofer(registros); // el chofer pudo registrarse después de guardarla
+      setNumeroGuia((n) => n + 1);
+    }
+    ir('guia');
   };
   const usarEnGuia = (contenedor) => {
     cambiarContenedor(contenedor, registros);
@@ -56,6 +77,12 @@ export default function App() {
           <ConexionNube nube={nube} />
           {nube.conectada && <RegistroCamionero onRegistrar={nube.registrar} onUsar={usarEnGuia} />}
           <Camioneros fuente={camioneros} registros={registros} enLinea={nube.conectada} onUsar={usarEnGuia} />
+        </main>
+      )}
+      {vista === 'guardadas' && (
+        <main>
+          <GuiasGuardadas lista={guardadas.lista} abierta={borrador.id}
+            onAbrir={abrirGuardada} onEliminar={guardadas.eliminar} />
         </main>
       )}
       {/* La guía se oculta, no se desmonta: así no se pierde lo pegado. */}
@@ -96,7 +123,9 @@ export default function App() {
           </section>
           <Acciones guia={guia} avisos={revisarGuia(guia)}
             pendientes={camposSinRellenar(guia)}
-            bloqueados={palletsBloqueados(guia)} onCambio={cambiar} onLimpiar={nuevaGuia} />
+            bloqueados={palletsBloqueados(guia)} onCambio={cambiar} onLimpiar={nuevaGuia}
+            onGuardar={guardarGuia} estaGuardada={Boolean(borrador.id)
+              && !sinGuardar(borrador, guardadas.lista)} />
         </div>
       </main>
       <footer>

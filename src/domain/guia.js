@@ -14,6 +14,7 @@ const camposVacios = (campos) => Object.fromEntries(campos.map((c) => [c.id, c.f
 
 export function guiaVacia() {
   return {
+    id: '', // se asigna al guardarla para otro día
     traslado: '',
     atmosfera: '',
     fecha: '', // vacía = automática (hoy)
@@ -43,6 +44,7 @@ export function sanearGuia(datos) {
       }))
     : base.filas;
   return {
+    id: /^[\w-]{1,40}$/.test(datos.id) ? datos.id : '',
     traslado: TIPOS_TRASLADO.includes(datos.traslado) ? datos.traslado : '',
     atmosfera: ATMOSFERAS.includes(datos.atmosfera) ? datos.atmosfera : '',
     fecha: /^\d{4}-\d{2}-\d{2}$/.test(datos.fecha) ? datos.fecha : base.fecha,

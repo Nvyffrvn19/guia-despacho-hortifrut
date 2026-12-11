@@ -104,6 +104,7 @@ export function useGuia() {
     setGuia((g) => ({ ...g, ...autocompletar(g, registros) }));
 
   const limpiar = () => setGuia(guiaVacia());
+  const abrir = (guardada) => setGuia(sanearGuia(guardada));
 
-  return { guia, cambiarContenedor, refrescarChofer, cambiar, cambiarEn, cambiarFila, cantidadFilas, pegar, cargarOrden, embalajeATodos, limpiar };
+  return { guia, cambiarContenedor, refrescarChofer, cambiar, cambiarEn, cambiarFila, cantidadFilas, pegar, cargarOrden, embalajeATodos, limpiar, abrir };
 }

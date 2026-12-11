@@ -1,0 +1,49 @@
+import { VIGENCIA_DIAS, venceEl } from '../domain/guardadas.js';
+import { camposSinRellenar } from '../domain/guia.js';
+
+const fecha = (ms) => new Date(ms).toLocaleDateString('es-CL', { weekday: 'short', day: '2-digit', month: '2-digit' });
+const hora = (ms) => new Date(ms).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
+
+export default function GuiasGuardadas({ lista, abierta, onAbrir, onEliminar }) {
+  return (
+    <section className="tarjeta">
+      <h2>Guías guardadas</h2>
+      <p className="ayuda">
+        Quedan solo en este navegador y se borran solas {VIGENCIA_DIAS} días después de guardarlas.
+        Imprimir no las borra.
+      </p>
+      {!lista.length && (
+        <p className="listo">No hay guías guardadas. Usa «Guardar guía» al final de la Guía de Despacho.</p>
+      )}
+      <ul className="lista">
+        {lista.map(({ guia, guardada }) => {
+          const folios = guia.filas.filter((f) => f.folio);
+          const sinTemperatura = folios.filter((f) => !f.temperatura).length;
+          const pendientes = camposSinRellenar(guia).length;
+          const nombre = guia.despacho.ordenPedido || 'Sin orden de pedido';
+          return (
+            <li key={guia.id}>
+              <div>
+                <strong>{nombre}</strong> · {guia.despacho.contenedor || 'sin contenedor'}
+                {guia.id === abierta && ' · abierta ahora'}
+                <small>
+                  Folios: {folios.length} · Sin temperatura: {sinTemperatura} · Campos sin rellenar: {pendientes}
+                </small>
+                <small>
+                  Guardada {fecha(guardada)} {hora(guardada)} · disponible hasta {fecha(venceEl(guardada))}
+                </small>
+              </div>
+              <div className="acciones-guardada">
+                <button type="button" className="azul" onClick={() => onAbrir(guia)}>Abrir</button>
+                <button type="button" className="secundario"
+                  onClick={() => window.confirm(`¿Eliminar la guía «${nombre}»?`) && onEliminar(guia.id)}>
+                  Eliminar
+                </button>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}

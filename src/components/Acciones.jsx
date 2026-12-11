@@ -4,7 +4,7 @@ import { imprimirPDF, puedeImprimirDirecto } from '../pdf/imprimir.js';
 // La librería de PDF es pesada: se descarga solo cuando se usa.
 const cargarPDF = () => import('../pdf/pdfDeGuia.js');
 
-export default function Acciones({ guia, avisos, pendientes, bloqueados, onCambio, onLimpiar }) {
+export default function Acciones({ guia, avisos, pendientes, bloqueados, onCambio, onLimpiar, onGuardar, estaGuardada }) {
   const [error, setError] = useState('');
   const bloqueado = bloqueados.length > 0;
 
@@ -57,7 +57,11 @@ export default function Acciones({ guia, avisos, pendientes, bloqueados, onCambi
   };
 
   const limpiar = () => {
-    if (window.confirm('¿Borrar todos los datos y empezar una guía nueva?')) onLimpiar();
+    if (estaGuardada || window.confirm('¿Borrar los datos en pantalla y empezar una guía nueva?')) onLimpiar();
+  };
+
+  const guardar = () => {
+    setError(onGuardar() ? '' : 'Este navegador no permite guardar (¿modo incógnito?).');
   };
 
   return (
@@ -90,6 +94,7 @@ export default function Acciones({ guia, avisos, pendientes, bloqueados, onCambi
         </select>
       </label>
       <div className="botones">
+        <button type="button" className="azul" onClick={guardar}>Guardar guía</button>
         <button type="button" disabled={bloqueado} onClick={verEnPestana}>
           Ver en pestaña nueva
         </button>
@@ -99,6 +104,9 @@ export default function Acciones({ guia, avisos, pendientes, bloqueados, onCambi
         </button>
         <button type="button" className="secundario" onClick={limpiar}>Nueva guía</button>
       </div>
+      {estaGuardada && (
+        <p className="listo" role="status">Guía guardada. La encuentras en el menú, en «Guías guardadas».</p>
+      )}
       <p className="ayuda">
         Ver o imprimir no borra nada: puedes corregir un dato y volver a generarla.
       </p>

@@ -182,6 +182,7 @@ footer { text-align: center; color: var(--suave); font-size: 0.8rem; padding: 8p
 .lista small { display: block; color: var(--suave); }
 .lista button { flex: none; }
 .avisos.solo { padding-left: 10px; }
+.acciones-guardada { display: flex; gap: 8px; flex-wrap: wrap; }
 .consentimiento { display: flex; align-items: flex-start; gap: 10px; margin-top: 14px; font-size: 0.9rem; }
 .consentimiento input { width: 20px; height: 20px; flex: none; margin: 0; }
 .guardado { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }

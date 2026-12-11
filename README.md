@@ -65,6 +65,11 @@ Conectada la hoja, en **Camioneros** usa **Copiar enlace para choferes** y enví
 permite agregar registros, no leerlos. Si se usa mal, ejecuta `nuevoEnlace` en Apps Script y copia
 uno nuevo. El texto de autorización de datos debe revisarlo la empresa.
 
+## Guías guardadas
+**Guardar guía** deja la guía en este navegador para completarla e imprimirla otro día
+(menú → **Guías guardadas**). Se borra sola al terminar el segundo día; imprimir no la borra.
+No se comparte entre computadores. Para cambiar el plazo: `VIGENCIA_DIAS` en `src/domain/guardadas.js`.
+
 ## Ajustes
 Embalajes, plantas, rango de temperatura (fuera de él no se genera el PDF) y cantidad de pallets: `src/config/catalogos.js`.
 
