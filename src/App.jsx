@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Acciones from './components/Acciones.jsx';
 import AvisoCamion from './components/AvisoCamion.jsx';
 import Camioneros from './components/Camioneros.jsx';
@@ -12,6 +12,8 @@ import Pallets from './components/Pallets.jsx';
 import RegistroCamionero from './components/RegistroCamionero.jsx';
 import Traslado from './components/Traslado.jsx';
 import { CAMPOS_DESPACHO, CAMPOS_EMBARQUE, EMPRESA } from './config/catalogos.js';
+import { autocompletar } from './domain/camioneros.js';
+import { estadoCamion } from './domain/estadoCamion.js';
 import { sinGuardar } from './domain/guardadas.js';
 import { camposSinRellenar, conFecha, MAX_TEXTO, palletsBloqueados, revisarGuia } from './domain/guia.js';
 import { useCamioneros } from './hooks/useCamioneros.js';
@@ -48,16 +50,42 @@ export default function App() {
     cambiar('id', conId.id);
     return true;
   };
+  // Situación del camión de cada guía guardada (solo si hay una base con qué comparar).
+  const hayBase = nube.conectada || registros.length > 0;
+  const camiones = Object.fromEntries(hayBase
+    ? guardadas.lista.map((e) => [e.guia.id, estadoCamion(e.guia, registros)])
+    : []);
+  const novedades = Object.values(camiones).filter((x) => x === 'nuevo').length;
+  const esperando = Object.values(camiones).includes('esperando');
+  const { refrescar } = nube;
+
+  // Mientras alguna guía espere camión, se revisa la hoja cada minuto y al volver a la página.
+  useEffect(() => {
+    if (!esperando) return undefined;
+    const revisar = () => document.visibilityState === 'visible' && refrescar();
+    const reloj = setInterval(revisar, 60_000);
+    window.addEventListener('focus', revisar);
+    return () => {
+      clearInterval(reloj);
+      window.removeEventListener('focus', revisar);
+    };
+  }, [esperando, refrescar]);
+
   const abrirGuardada = (elegida) => {
     if (elegida.id !== borrador.id && sinGuardar(borrador, guardadas.lista)
       && !window.confirm('La guía en pantalla tiene datos sin guardar y se perderán. ¿Abrir la otra?')) return;
+    const situacion = camiones[elegida.id];
+    // Los datos del camión que ya llegaron quedan puestos también en la copia guardada.
+    const completa = { ...elegida, ...autocompletar(elegida, registros) };
+    if (situacion === 'nuevo') guardadas.completar(completa);
     if (elegida.id !== borrador.id) {
-      abrir(elegida);
-      refrescarChofer(registros);
+      abrir(completa);
       setNumeroGuia((n) => n + 1);
+    } else {
+      refrescarChofer(registros);
     }
-    nube.revisar(); // el chofer pudo registrarse después de guardarla
-    setAvisoDe(elegida.id);
+    nube.revisar();
+    setAvisoDe(situacion === 'nuevo' || situacion === 'esperando' ? elegida.id : '');
     ir('guia');
   };
   const usarEnGuia = (contenedor) => {
@@ -70,7 +98,10 @@ export default function App() {
 
   return (
     <>
-      <Menu vista={vista} onIr={ir} />
+      <Menu vista={vista} novedades={novedades} onIr={(destino) => {
+        ir(destino);
+        if (destino === 'guardadas' && nube.conectada) nube.actualizar();
+      }} />
       <header className="cabecera">
         <h1>{VISTAS.find((v) => v.id === vista).nombre}</h1>
         <p>{EMPRESA.nombre} · Planilla de embarque y temperatura</p>
@@ -85,7 +116,9 @@ export default function App() {
       )}
       {vista === 'guardadas' && (
         <main>
-          <GuiasGuardadas lista={guardadas.lista} abierta={borrador.id}
+          <GuiasGuardadas lista={guardadas.lista} abierta={borrador.id} camiones={camiones}
+            cargando={nube.cargando} error={nube.error} onRevisar={nube.actualizar}
+            conectada={nube.conectada}
             onAbrir={abrirGuardada} onEliminar={guardadas.eliminar} />
         </main>
       )}
@@ -134,7 +167,7 @@ export default function App() {
       </main>
       {vista === 'guia' && avisoDe && avisoDe === borrador.id && (
         <AvisoCamion contenedor={guia.despacho.contenedor} registros={registros}
-          conectada={nube.conectada} buscando={nube.buscando} error={nube.error}
+          buscando={nube.buscando} error={nube.error}
           onReintentar={nube.revisar} onCerrar={() => setAvisoDe('')} />
       )}
       <footer>

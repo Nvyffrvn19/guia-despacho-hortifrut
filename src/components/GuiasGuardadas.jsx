@@ -1,10 +1,20 @@
 import { VIGENCIA_DIAS, venceEl } from '../domain/guardadas.js';
 import { camposSinRellenar } from '../domain/guia.js';
+import Cargando from './Cargando.jsx';
+
+const CAMION = {
+  nuevo: 'Datos del camión disponibles',
+  esperando: 'Esperando camión',
+  asignado: 'Camión asignado',
+  'sin-contenedor': 'Sin contenedor',
+};
 
 const fecha = (ms) => new Date(ms).toLocaleDateString('es-CL', { weekday: 'short', day: '2-digit', month: '2-digit' });
 const hora = (ms) => new Date(ms).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
 
-export default function GuiasGuardadas({ lista, abierta, onAbrir, onEliminar }) {
+export default function GuiasGuardadas({
+  lista, abierta, camiones, conectada, cargando, error, onRevisar, onAbrir, onEliminar,
+}) {
   return (
     <section className="tarjeta">
       <h2>Guías guardadas</h2>
@@ -14,6 +24,13 @@ export default function GuiasGuardadas({ lista, abierta, onAbrir, onEliminar }) 
       </p>
       {!lista.length && (
         <p className="listo">No hay guías guardadas. Usa «Guardar guía» al final de la Guía de Despacho.</p>
+      )}
+      {conectada && lista.length > 0 && cargando && <Cargando>Revisando camiones…</Cargando>}
+      {conectada && lista.length > 0 && !cargando && error && (
+        <p className="mensaje-error" role="alert">
+          No se pudo revisar los camiones. {error}{' '}
+          <button type="button" className="enlace" onClick={onRevisar}>Reintentar</button>
+        </p>
       )}
       <ul className="lista">
         {lista.map(({ guia, guardada }) => {
@@ -26,6 +43,9 @@ export default function GuiasGuardadas({ lista, abierta, onAbrir, onEliminar }) 
               <div>
                 <strong>{nombre}</strong> · {guia.despacho.contenedor || 'sin contenedor'}
                 {guia.id === abierta && ' · abierta ahora'}
+                {camiones[guia.id] && (
+                  <span className={`camion ${camiones[guia.id]}`}>{CAMION[camiones[guia.id]]}</span>
+                )}
                 <small>
                   Folios: {folios.length} · Sin temperatura: {sinTemperatura} · Campos sin rellenar: {pendientes}
                 </small>

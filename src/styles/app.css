@@ -205,6 +205,14 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 .aviso-camion strong { display: block; }
 .aviso-camion.listo { border-left-color: #2e7d4f; background: #edf7f0; }
 .aviso-camion.error { border-left-color: var(--fresa); background: var(--fresa-claro); }
+.camion { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-size: 0.86rem; font-weight: 600; color: var(--suave); }
+.camion::before { content: ''; flex: none; width: 12px; height: 12px; border-radius: 50%; border: 2px solid currentcolor; box-sizing: border-box; }
+.camion.nuevo { color: #2e7d4f; }
+.camion.nuevo::before { background: #2e7d4f; box-shadow: 0 0 0 4px rgb(46 125 79 / 0.2); }
+.camion.asignado { color: var(--denim); }
+.camion.asignado::before { background: var(--denim); }
+.punto-menu { position: absolute; top: -5px; right: -5px; width: 14px; height: 14px; border-radius: 50%; background: #35a566; border: 2px solid var(--blanco); }
+.globo { display: inline-block; min-width: 22px; margin-left: 8px; padding: 1px 6px; border-radius: 11px; background: #2e7d4f; color: var(--blanco); font-size: 0.8rem; text-align: center; box-sizing: border-box; }
 .consentimiento { display: flex; align-items: flex-start; gap: 10px; margin-top: 14px; font-size: 0.9rem; }
 .consentimiento input { width: 20px; height: 20px; flex: none; margin: 0; }
 .guardado { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }

@@ -72,6 +72,19 @@ export function useNube(contenedor, alEncontrar) {
     };
   }, [conexion, clave, peticion]);
 
+  /** Relee la hoja sin mostrar "cargando": para avisar de camiones recién registrados. */
+  const refrescar = useCallback(async () => {
+    if (!conexion) return;
+    try {
+      const { registros: lista } = await llamar(conexion, 'listar');
+      setRegistros(lista);
+      setError('');
+      aviso.current(lista);
+    } catch (e) {
+      setError(e.message);
+    }
+  }, [conexion]);
+
   const conectar = async (nueva) => {
     const limpia = { url: nueva.url.trim(), clave: nueva.clave.trim() };
     if (!(await actualizar(limpia))) return;
@@ -100,7 +113,7 @@ export function useNube(contenedor, alEncontrar) {
   };
 
   return {
-    revisar, enlaceChofer, conectada: Boolean(conexion), registros, error, cargando, buscando: Boolean(peticion) && terminada !== peticion,
+    refrescar, revisar, enlaceChofer, conectada: Boolean(conexion), registros, error, cargando, buscando: Boolean(peticion) && terminada !== peticion,
     conectar, desconectar, registrar, actualizar: () => actualizar(conexion),
   };
 }

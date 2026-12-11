@@ -45,11 +45,18 @@ export function useGuardadas() {
     return true;
   };
 
+  /** Cambia el contenido sin renovar el plazo de vencimiento. */
+  const completar = (guia) => {
+    const nueva = leer().map((e) => (e.guia.id === guia.id ? { ...e, guia } : e));
+    escribir(nueva);
+    setLista(nueva);
+  };
+
   const eliminar = (id) => {
     const nueva = leer().filter((e) => e.guia.id !== id);
     escribir(nueva);
     setLista(nueva);
   };
 
-  return { lista, guardar, eliminar };
+  return { lista, guardar, completar, eliminar };
 }
