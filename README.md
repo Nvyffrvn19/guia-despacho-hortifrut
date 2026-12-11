@@ -60,6 +60,11 @@ dirección **y** la clave puede leer y agregar registros: trátala como una cont
 a GitHub. Si se filtra, ejecuta `nuevaClave`. Si cambias el código, publica una **nueva versión**
 de la implementación.
 
+### Formulario para choferes
+Conectada la hoja, en **Camioneros** usa **Copiar enlace para choferes** y envíalo. Ese enlace solo
+permite agregar registros, no leerlos. Si se usa mal, ejecuta `nuevoEnlace` en Apps Script y copia
+uno nuevo. El texto de autorización de datos debe revisarlo la empresa.
+
 ## Ajustes
 Embalajes, plantas, rango de temperatura (fuera de él no se genera el PDF) y cantidad de pallets: `src/config/catalogos.js`.
 

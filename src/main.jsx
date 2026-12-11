@@ -1,10 +1,18 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
+import FormularioChofer from './components/FormularioChofer.jsx';
+import { leerEnlaceChofer } from './domain/nube.js';
 import './styles/app.css';
+
+const enlace = leerEnlaceChofer(window.location.hash);
+// Si en la misma pestaña se abre o se deja un enlace de chofer, se vuelve a cargar.
+window.addEventListener('hashchange', () => {
+  if (Boolean(leerEnlaceChofer(window.location.hash)) !== Boolean(enlace)) window.location.reload();
+});
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
+    {enlace ? <FormularioChofer enlace={enlace} /> : <App />}
   </StrictMode>,
 );

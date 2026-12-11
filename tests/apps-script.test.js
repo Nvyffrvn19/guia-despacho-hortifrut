@@ -13,9 +13,12 @@ function crearHoja() {
   };
   const contexto = {
     SpreadsheetApp: { getActiveSpreadsheet: () => ({ getSheetByName: () => hoja }) },
-    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => propiedades.get(k) }) },
+    PropertiesService: { getScriptProperties: () => ({
+      getProperty: (k) => propiedades.get(k),
+      setProperty: (k, v) => propiedades.set(k, v),
+    }) },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
-    Utilities: { formatDate: () => '10-12-2026' },
+    Utilities: { formatDate: () => '10-12-2026', getUuid: () => 'aaaa-envio' },
     ContentService: { MimeType: {}, createTextOutput: (t) => ({ setMimeType: () => JSON.parse(t) }) },
   };
   runInNewContext(readFileSync(new URL('../google-apps-script/Codigo.gs', import.meta.url), 'utf8'), contexto);
@@ -44,6 +47,15 @@ describe('base de datos en la hoja de Google', () => {
     hoja.filas.push(['', 'Pegado', '', '', '', '', '', 'abcu 123456-7', '']);
     const r = hoja.pedir({ clave: 'secreta', accion: 'buscar', contenedor: 'ABCU1234567' });
     expect(r.registro.nombre).toBe('Pegado');
+  });
+  it('el enlace de choferes solo permite enviar', () => {
+    const { claveEnvio } = hoja.pedir({ clave: 'secreta', accion: 'enlace' });
+    expect(claveEnvio).toBe('aaaaenvio');
+    for (const accion of ['listar', 'buscar', 'enlace']) {
+      expect(hoja.pedir({ clave: claveEnvio, accion, contenedor: 'ABCU1234567' }).ok).toBe(false);
+    }
+    expect(hoja.pedir({ clave: claveEnvio, accion: 'guardar', datos })).toEqual({ ok: true });
+    expect(hoja.filas).toHaveLength(2);
   });
   it('exige nombre y contenedor', () => {
     expect(hoja.pedir({ clave: 'secreta', accion: 'guardar', datos: { nombre: 'x' } }).ok).toBe(false);

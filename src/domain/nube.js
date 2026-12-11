@@ -6,6 +6,20 @@ const DIRECCION = /^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/
 
 export const direccionValida = (url) => DIRECCION.test(String(url).trim());
 
+/** Enlace para el chofer. Va tras el "#", así no llega al servidor de la web. */
+export function crearEnlaceChofer(base, url, claveEnvio) {
+  return `${base}#registro?${new URLSearchParams({ u: url, k: claveEnvio })}`;
+}
+
+/** null si no es un enlace de registro; {valido:false} si está incompleto. */
+export function leerEnlaceChofer(hash) {
+  if (!String(hash).startsWith('#registro')) return null;
+  const datos = new URLSearchParams(hash.slice(hash.indexOf('?') + 1));
+  const url = datos.get('u') ?? '';
+  const clave = datos.get('k') ?? '';
+  return { valido: direccionValida(url) && clave.length > 0, url, clave };
+}
+
 export function conexionGuardada() {
   try {
     const c = JSON.parse(localStorage.getItem(CLAVE_LOCAL));

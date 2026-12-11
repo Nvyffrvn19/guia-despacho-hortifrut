@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { claveContenedor } from '../domain/camioneros.js';
-import { conexionGuardada, guardarConexion, llamar } from '../domain/nube.js';
+import { conexionGuardada, crearEnlaceChofer, guardarConexion, llamar } from '../domain/nube.js';
 
 /** Base de datos en línea. Los registros viven solo en memoria. */
 export function useNube(contenedor, alEncontrar) {
@@ -75,8 +75,14 @@ export function useNube(contenedor, alEncontrar) {
     return registro;
   };
 
+  const enlaceChofer = async () => {
+    const { claveEnvio } = await llamar(conexion, 'enlace');
+    const base = window.location.origin + window.location.pathname;
+    return crearEnlaceChofer(base, conexion.url, claveEnvio);
+  };
+
   return {
-    conectada: Boolean(conexion), registros, error, buscando,
+    enlaceChofer, conectada: Boolean(conexion), registros, error, buscando,
     conectar, desconectar, registrar, actualizar: () => actualizar(conexion),
   };
 }

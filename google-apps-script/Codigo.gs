@@ -1,7 +1,9 @@
 /**
  * Base de datos de camioneros sobre una Hoja de Google.
  * Se pega en la hoja: Extensiones > Apps Script. Luego ejecutar `configurar` una vez.
- * La clave vive en las propiedades del proyecto, NUNCA en este código ni en GitHub.
+ * Las claves viven en las propiedades del proyecto, NUNCA en este código ni en GitHub.
+ *  - CLAVE: la tuya. Permite leer y agregar.
+ *  - CLAVE_ENVIO: va en el enlace de los choferes. Solo permite agregar.
  */
 const HOJA = 'Camioneros';
 const CAMPOS = ['fecha', 'nombre', 'rut', 'telefono', 'patenteCamion', 'patenteChasis',
@@ -22,7 +24,23 @@ function configurar() {
   else Logger.log('Tu clave: ' + propiedades.getProperty('CLAVE'));
 }
 
-/** Ejecutar si la clave se filtró: la anterior deja de funcionar. */
+/** Clave de solo envío (se crea la primera vez que se pide). */
+function claveEnvio() {
+  const propiedades = PropertiesService.getScriptProperties();
+  let clave = propiedades.getProperty('CLAVE_ENVIO');
+  if (!clave) {
+    clave = Utilities.getUuid().replace(/-/g, '');
+    propiedades.setProperty('CLAVE_ENVIO', clave);
+  }
+  return clave;
+}
+
+/** Ejecutar si el enlace de choferes se usa mal: el anterior deja de funcionar. */
+function nuevoEnlace() {
+  PropertiesService.getScriptProperties().deleteProperty('CLAVE_ENVIO');
+}
+
+/** Ejecutar si tu clave se filtró: la anterior deja de funcionar. */
 function nuevaClave() {
   const clave = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '').slice(0, 32);
   PropertiesService.getScriptProperties().setProperty('CLAVE', clave);
@@ -32,8 +50,16 @@ function nuevaClave() {
 function doPost(evento) {
   try {
     const pedido = JSON.parse(evento.postData.contents);
-    const clave = PropertiesService.getScriptProperties().getProperty('CLAVE');
+    const propiedades = PropertiesService.getScriptProperties();
+    const clave = propiedades.getProperty('CLAVE');
+    const envio = propiedades.getProperty('CLAVE_ENVIO');
+    if (envio && pedido.clave === envio) {
+      if (pedido.accion !== 'guardar') return responder({ ok: false, error: 'Este enlace solo permite enviar.' });
+      guardar(pedido.datos);
+      return responder({ ok: true });
+    }
     if (!clave || pedido.clave !== clave) return responder({ ok: false, error: 'Clave incorrecta.' });
+    if (pedido.accion === 'enlace') return responder({ ok: true, claveEnvio: claveEnvio() });
 
     if (pedido.accion === 'guardar') return responder({ ok: true, registro: guardar(pedido.datos) });
     if (pedido.accion === 'buscar') {
