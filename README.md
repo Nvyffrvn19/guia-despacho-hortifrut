@@ -37,38 +37,39 @@ La web quita la parte repetida del folio,
 ordena de menor a mayor, pone el embalaje según el material, suma las cajas y anota la orden.
 La temperatura se digita aparte. No subas exportaciones reales al repositorio.
 
-## Camioneros (Excel del formulario)
-El menú de tres rayas abre la sección **Camioneros**. Ahí se elige el Excel de respuestas (.xlsx).
-Preguntas del formulario: `Nombre y Apellido`, `RUT`, `Número de Teléfono`, `Patente Camión`,
-`Patente Chasis`, `N° Sello`, `N° Contenedor`, `Empresa Transporte`. Luego, al escribir el
-contenedor en la guía se rellenan los datos del chofer.
+## Camioneros
+El menú de tres rayas abre **Camioneros**: ahí se registra a un chofer o se copia el enlace para que él mismo
+envíe sus datos desde el celular. Al escribir el contenedor en la guía se rellenan chofer, RUT, teléfono,
+patentes, sello y empresa.
 
-El archivo se lee en el computador: no se sube a ningún servidor y los registros viven solo en
-memoria. En Chrome y Edge se recuerda qué archivo era para releerlo. Los datos puestos en la guía
-sí quedan en el borrador del navegador hasta presionar **Nueva guía**.
+## Base de datos y seguridad (Supabase)
+Guías y camioneros viven en una base compartida: cualquier persona autorizada los ve desde cualquier
+computador. En el computador solo queda el borrador de la pestaña abierta (se borra al cerrar sesión).
 
-## Base de datos en línea (Hoja de Google)
-1. Crea una hoja de cálculo en Google (idealmente con la cuenta de la empresa).
-2. **Extensiones → Apps Script**, borra lo que haya, pega `google-apps-script/Codigo.gs` y guarda.
-3. Elige la función `configurar` y presiona **Ejecutar**. Autoriza y copia la clave del registro.
-4. **Implementar → Nueva implementación → Aplicación web**. Ejecutar como: **Yo**.
-   Quién tiene acceso: **Cualquier usuario**. Copia la dirección que termina en `/exec`.
-5. En la web: menú → **Camioneros**, pega la dirección y la clave.
+**Configuración (una vez)**
+1. Crea un proyecto en supabase.com (idealmente con el correo de la empresa; región São Paulo).
+2. En **SQL Editor** pega `supabase/instalar.sql` completo y ejecútalo.
+3. En **Authentication → Sign In / Providers**: desactiva *Allow new users to sign up* y deja activo *Multi-Factor (TOTP)*.
+4. En **Authentication → Users → Add user** crea a cada persona (*Auto Confirm User*) y ejecuta `supabase/dar-acceso.sql` con su correo.
+5. En GitHub: **Settings → Secrets and variables → Actions → Variables**: crea `VITE_SUPABASE_URL` y
+   `VITE_SUPABASE_ANON_KEY` (clave *anon/publishable*, que es pública por diseño).
+6. Para probar en tu computador, copia `.env.example` a `.env.local`.
 
-La hoja sigue siendo privada; la web solo accede mediante la clave y por HTTPS. Quien tenga la
-dirección **y** la clave puede leer y agregar registros: trátala como una contraseña y no la subas
-a GitHub. Si se filtra, ejecuta `nuevaClave`. Si cambias el código, publica una **nueva versión**
-de la implementación.
+**Nunca** pongas la clave `service_role` ni la contraseña de la base en la web, en GitHub ni en el chat.
 
-### Formulario para choferes
-Conectada la hoja, en **Camioneros** usa **Copiar enlace para choferes** y envíalo. Ese enlace solo
-permite agregar registros, no leerlos. Si se usa mal, ejecuta `nuevoEnlace` en Apps Script y copia
-uno nuevo. El texto de autorización de datos debe revisarlo la empresa.
+**Capas de protección**
+- Sin sesión no se lee nada. Entrar exige contraseña + código de 6 dígitos (verificado por la base) y estar en la lista autorizada.
+- RLS: las reglas de acceso están en la base, no en la web (que cualquiera puede inspeccionar).
+- La sesión vence a las 12 horas (regla en la base) y a los 30 minutos sin uso (web).
+- Validación en la base: RUT con dígito verificador, teléfono, patentes, contenedor, temperatura de -0,5 a 0,5, texto sin código ni fórmulas de Excel, tamaño máximo.
+- Choferes: enlace secreto de 7 días (solo se guarda su huella), anulable; solo pueden enviar; límite de 10 envíos por hora por IP y 200 por día por enlace.
+- Solo acepta peticiones desde la web publicada (`privado.origenes`) y, opcionalmente, solo desde las redes de la planta (`privado.redes`; ver `dar-acceso.sql`).
+- Minimización: las guías se borran a los 2 días y los camioneros a los 30; la bitácora (quién hizo qué, sin copiar datos) dura un año.
+- Dos personas editando la misma guía: la segunda recibe un aviso en vez de pisar el trabajo.
+- Cifrado: HTTPS siempre y base cifrada en reposo por Supabase.
 
-## Guías guardadas
-**Guardar guía** deja la guía en este navegador para completarla e imprimirla otro día
-(menú → **Guías guardadas**). Se borra sola al terminar el segundo día; imprimir no la borra.
-No se comparte entre computadores. Para cambiar el plazo: `VIGENCIA_DIAS` en `src/domain/guardadas.js`.
+**Límites a tener presentes:** el cifrado en reposo es del proveedor (no de extremo a extremo); el plan gratuito
+puede pausar el proyecto tras una semana sin uso; la IP del chofer la informa el proveedor y no es infalsificable.
 
 ## Ajustes
 Embalajes, plantas, rango de temperatura (fuera de él no se genera el PDF) y cantidad de pallets: `src/config/catalogos.js`.

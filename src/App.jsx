@@ -3,32 +3,27 @@ import Acciones from './components/Acciones.jsx';
 import AvisoCamion from './components/AvisoCamion.jsx';
 import Camioneros from './components/Camioneros.jsx';
 import Campos from './components/Campos.jsx';
-import ConexionNube from './components/ConexionNube.jsx';
 import EstadoContenedor from './components/EstadoContenedor.jsx';
 import GuiasGuardadas from './components/GuiasGuardadas.jsx';
 import Menu, { VISTAS } from './components/Menu.jsx';
 import Navegacion from './components/Navegacion.jsx';
 import Pallets from './components/Pallets.jsx';
-import RegistroCamionero from './components/RegistroCamionero.jsx';
 import Traslado from './components/Traslado.jsx';
 import { CAMPOS_DESPACHO, CAMPOS_EMBARQUE, EMPRESA } from './config/catalogos.js';
 import { autocompletar } from './domain/camioneros.js';
 import { estadoCamion } from './domain/estadoCamion.js';
 import { sinGuardar } from './domain/guardadas.js';
 import { camposSinRellenar, conFecha, MAX_TEXTO, palletsBloqueados, revisarGuia } from './domain/guia.js';
-import { useCamioneros } from './hooks/useCamioneros.js';
 import { useGuardadas } from './hooks/useGuardadas.js';
 import { useGuia } from './hooks/useGuia.js';
 import { useNube } from './hooks/useNube.js';
 
-export default function App() {
+export default function App({ onSalir }) {
   const {
     guia: borrador, cambiar, cambiarEn, cambiarContenedor, refrescarChofer, limpiar, abrir, ...tabla
   } = useGuia();
-  const camioneros = useCamioneros(refrescarChofer);
   const nube = useNube(borrador.despacho.contenedor, refrescarChofer);
-  // La base en línea manda; el archivo Excel queda como alternativa.
-  const registros = nube.conectada ? nube.registros : camioneros.registros;
+  const registros = nube.registros;
   const [vista, setVista] = useState('guia');
   const guia = conFecha(borrador);
   const [numeroGuia, setNumeroGuia] = useState(0);
@@ -43,18 +38,16 @@ export default function App() {
   };
   const guardadas = useGuardadas();
   const [avisoDe, setAvisoDe] = useState(''); // id de la guía guardada recién abierta
-  const guardarGuia = () => {
+  /** Devuelve '' si salió bien o el motivo del error. */
+  const guardarGuia = async () => {
     // Se guarda sin fecha fija: al imprimirla otro día saldrá la fecha de ese día.
     const conId = { ...borrador, id: borrador.id || crypto.randomUUID() };
-    if (!guardadas.guardar(conId)) return false;
-    cambiar('id', conId.id);
-    return true;
+    const fallo = await guardadas.guardar(conId);
+    if (!fallo) cambiar('id', conId.id);
+    return fallo;
   };
   // Situación del camión de cada guía guardada (solo si hay una base con qué comparar).
-  const hayBase = nube.conectada || registros.length > 0;
-  const camiones = Object.fromEntries(hayBase
-    ? guardadas.lista.map((e) => [e.guia.id, estadoCamion(e.guia, registros)])
-    : []);
+  const camiones = Object.fromEntries(guardadas.lista.map((e) => [e.guia.id, estadoCamion(e.guia, registros)]));
   const novedades = Object.values(camiones).filter((x) => x === 'nuevo').length;
   const esperando = Object.values(camiones).includes('esperando');
   const { refrescar } = nube;
@@ -98,9 +91,9 @@ export default function App() {
 
   return (
     <>
-      <Menu vista={vista} novedades={novedades} onIr={(destino) => {
+      <Menu vista={vista} novedades={novedades} onSalir={onSalir} onIr={(destino) => {
         ir(destino);
-        if (destino === 'guardadas' && nube.conectada) nube.actualizar();
+        if (destino === 'guardadas') { nube.actualizar(); guardadas.recargar(); }
       }} />
       <header className="cabecera">
         <h1>{VISTAS.find((v) => v.id === vista).nombre}</h1>
@@ -109,16 +102,14 @@ export default function App() {
       {vista === 'guia' && <Navegacion />}
       {vista === 'camioneros' && (
         <main>
-          <ConexionNube nube={nube} />
-          {nube.conectada && <RegistroCamionero onRegistrar={nube.registrar} onUsar={usarEnGuia} />}
-          <Camioneros fuente={camioneros} registros={registros} enLinea={nube.conectada} onUsar={usarEnGuia} />
+          <Camioneros nube={nube} registros={registros} onUsar={usarEnGuia} />
         </main>
       )}
       {vista === 'guardadas' && (
         <main>
           <GuiasGuardadas lista={guardadas.lista} abierta={borrador.id} camiones={camiones}
-            cargando={nube.cargando} error={nube.error} onRevisar={nube.actualizar}
-            conectada={nube.conectada}
+            cargando={nube.cargando} error={nube.error || guardadas.error} onRevisar={nube.actualizar}
+            conectada
             onAbrir={abrirGuardada} onEliminar={guardadas.eliminar} />
         </main>
       )}
@@ -131,7 +122,7 @@ export default function App() {
           <Campos titulo="Datos Despacho" campos={CAMPOS_DESPACHO} valores={guia.despacho}
             onCambio={cambiarDespacho}>
             <EstadoContenedor contenedor={guia.despacho.contenedor} registros={registros}
-              enLinea={nube.conectada} buscando={nube.buscando} error={nube.error}
+              enLinea buscando={nube.buscando} error={nube.error}
               onIr={() => ir('camioneros')} onReintentar={nube.revisar} />
           </Campos>
         </div>
@@ -171,9 +162,8 @@ export default function App() {
           onReintentar={nube.revisar} onCerrar={() => setAvisoDe('')} />
       )}
       <footer>
-        {nube.conectada
-          ? 'La guía queda en este navegador. Los camioneros se guardan en tu hoja de Google.'
-          : 'Los datos quedan solo en este navegador; no se envían a ningún servidor.'}
+        Las guías guardadas y los camioneros están en la base protegida de la empresa; en este
+        computador solo queda el borrador de la pestaña abierta, y se borra al cerrar sesión.
       </footer>
     </>
   );

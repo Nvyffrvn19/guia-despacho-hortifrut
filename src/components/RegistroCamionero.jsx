@@ -25,7 +25,7 @@ export default function RegistroCamionero({ onRegistrar, onUsar, chofer = false 
     e.preventDefault();
     setEstado({ guardando: true, guardado: null, error: '' });
     try {
-      const guardado = await onRegistrar(datos);
+      const guardado = await onRegistrar(datos, acepta);
       setDatos(vacio());
       setAcepta(false);
       setEstado({ guardando: false, guardado, error: '' });

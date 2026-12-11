@@ -7,7 +7,7 @@ export const VISTAS = [
 ];
 
 /** Menú lateral oculto que se abre con el botón de tres rayas. */
-export default function Menu({ vista, novedades, onIr }) {
+export default function Menu({ vista, novedades, onIr, onSalir }) {
   const panel = useRef(null);
   const cerrar = () => panel.current.close();
 
@@ -34,6 +34,9 @@ export default function Menu({ vista, novedades, onIr }) {
               )}
             </button>
           ))}
+          <button type="button" className="opcion salir" onClick={() => { cerrar(); onSalir(); }}>
+            Cerrar sesión
+          </button>
         </nav>
       </dialog>
     </>

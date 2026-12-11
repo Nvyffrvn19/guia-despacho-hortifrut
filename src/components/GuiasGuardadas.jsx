@@ -19,7 +19,7 @@ export default function GuiasGuardadas({
     <section className="tarjeta">
       <h2>Guías guardadas</h2>
       <p className="ayuda">
-        Quedan solo en este navegador y se borran solas {VIGENCIA_DIAS} días después de guardarlas.
+        Las ve cualquier persona autorizada, desde cualquier computador, y se borran solas {VIGENCIA_DIAS} días después de guardarlas.
         Imprimir no las borra.
       </p>
       {!lista.length && (
@@ -33,7 +33,7 @@ export default function GuiasGuardadas({
         </p>
       )}
       <ul className="lista">
-        {lista.map(({ guia, guardada }) => {
+        {lista.map(({ guia, guardada, vence }) => {
           const folios = guia.filas.filter((f) => f.folio);
           const sinTemperatura = folios.filter((f) => !f.temperatura).length;
           const pendientes = camposSinRellenar(guia).length;
@@ -50,7 +50,7 @@ export default function GuiasGuardadas({
                   Folios: {folios.length} · Sin temperatura: {sinTemperatura} · Campos sin rellenar: {pendientes}
                 </small>
                 <small>
-                  Guardada {fecha(guardada)} {hora(guardada)} · disponible hasta {fecha(venceEl(guardada))}
+                  Guardada {fecha(guardada)} {hora(guardada)} · disponible hasta {fecha(vence ?? venceEl(guardada))}
                 </small>
               </div>
               <div className="acciones-guardada">

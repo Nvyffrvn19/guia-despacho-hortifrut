@@ -8,6 +8,7 @@ const cargarPDF = () => import('../pdf/pdfDeGuia.js');
 
 export default function Acciones({ guia, avisos, pendientes, bloqueados, onCambio, onLimpiar, onGuardar, estaGuardada }) {
   const [errorGuardar, setErrorGuardar] = useState('');
+  const [guardando, setGuardando] = useState(false);
   const pdf = useTarea();
   const bloqueado = bloqueados.length > 0;
   const sinPDF = bloqueado || pdf.cargando;
@@ -53,8 +54,10 @@ export default function Acciones({ guia, avisos, pendientes, bloqueados, onCambi
     if (estaGuardada || window.confirm('¿Borrar los datos en pantalla y empezar una guía nueva?')) onLimpiar();
   };
 
-  const guardar = () => {
-    setErrorGuardar(onGuardar() ? '' : 'Este navegador no permite guardar (¿modo incógnito?).');
+  const guardar = async () => {
+    setGuardando(true);
+    setErrorGuardar(await onGuardar());
+    setGuardando(false);
   };
 
   return (
@@ -87,7 +90,9 @@ export default function Acciones({ guia, avisos, pendientes, bloqueados, onCambi
         </select>
       </label>
       <div className="botones">
-        <button type="button" className="azul" onClick={guardar}>Guardar guía</button>
+        <button type="button" className="azul" disabled={guardando} onClick={guardar}>
+          {guardando ? 'Guardando…' : 'Guardar guía'}
+        </button>
         <button type="button" disabled={sinPDF} onClick={verEnPestana}>
           Ver en pestaña nueva
         </button>

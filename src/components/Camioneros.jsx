@@ -1,12 +1,31 @@
 import { useState } from 'react';
-import { puedeRecordarArchivo } from '../hooks/useCamioneros.js';
-import Cargando from './Cargando.jsx';
+import { useTarea } from '../hooks/useTarea.js';
+import RegistroCamionero from './RegistroCamionero.jsx';
 
 const VISIBLES = 50;
 
-export default function Camioneros({ fuente, registros, enLinea, onUsar }) {
+export default function Camioneros({ nube, registros, onUsar }) {
   const [busqueda, setBusqueda] = useState('');
-  const { registros: delArchivo, faltan, archivo, leido, leyendo, error, nombreRecordado, elegir, leer, actualizar, desconectar } = fuente;
+  const [enlace, setEnlace] = useState({ texto: '', aviso: '', error: '', cargando: false });
+  const tarea = useTarea();
+  const copiar = () => tarea.ejecutar(async () => {
+    setEnlace({ texto: '', aviso: '', error: '', cargando: true });
+    try {
+      const texto = await nube.enlaceChofer();
+      const ok = await navigator.clipboard.writeText(texto).then(() => true, () => false);
+      setEnlace({ texto, aviso: ok ? 'Enlace copiado.' : 'Selecciónalo y cópialo.', error: '', cargando: false });
+    } catch (e) {
+      setEnlace({ texto: '', aviso: '', error: e.message, cargando: false });
+    }
+  });
+  const anular = async () => {
+    try {
+      await nube.anularEnlaces();
+      setEnlace({ texto: '', aviso: 'Enlaces anulados.', error: '', cargando: false });
+    } catch (e) {
+      setEnlace((x) => ({ ...x, error: e.message }));
+    }
+  };
 
   const buscado = busqueda.trim().toLowerCase();
   const coincidencias = registros
@@ -15,45 +34,27 @@ export default function Camioneros({ fuente, registros, enLinea, onUsar }) {
 
   return (
     <>
-      {!enLinea && (
+      <RegistroCamionero onRegistrar={nube.registrar} onUsar={onUsar} />
       <section className="tarjeta">
-        <h2>O usar un archivo Excel</h2>
-        {archivo ? (
-          <p className="listo" role="status">
-            <strong>{archivo}</strong>: {delArchivo.length} registros, leído a las{' '}
-            {leido.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false })}.
-          </p>
-        ) : (
-          <p className="ayuda">
-            Elige el Excel con las respuestas del formulario. Se lee en este computador:
-            no se sube a internet ni se guarda una copia.
-          </p>
-        )}
-        {leyendo && <Cargando>Leyendo el Excel…</Cargando>}
-        {faltan.length > 0 && <p className="avisos solo">No encontré estas preguntas: {faltan.join(', ')}.</p>}
-        {error && <p className="mensaje-error" role="alert">{error}</p>}
-
+        <h2>Enlace para choferes</h2>
+        <p className="ayuda">
+          El chofer lo abre en su celular y envía sus datos. No puede ver nada más. Sirve 7 días y
+          se puede anular en cualquier momento.
+        </p>
         <div className="botones">
-          {puedeRecordarArchivo() ? (
-            <button type="button" onClick={elegir}>{archivo ? 'Elegir otro archivo' : 'Elegir Excel'}</button>
-          ) : (
-            <label className="campo">
-              <span>Elegir Excel (.xlsx)</span>
-              <input type="file" accept=".xlsx"
-                onChange={(e) => { if (e.target.files[0]) leer(e.target.files[0]); e.target.value = ''; }} />
-            </label>
-          )}
-          {actualizar && (
-            <button type="button" className="azul" onClick={actualizar}>
-              {archivo ? 'Actualizar' : `Reconectar ${nombreRecordado}`}
-            </button>
-          )}
-          {(archivo || nombreRecordado) && (
-            <button type="button" className="secundario" onClick={desconectar}>Desconectar</button>
-          )}
+          <button type="button" disabled={enlace.cargando} onClick={copiar}>
+            {enlace.cargando ? 'Creando enlace…' : 'Copiar enlace para choferes'}
+          </button>
+          <button type="button" className="secundario" disabled={enlace.cargando}
+            onClick={() => window.confirm('Los enlaces enviados dejarán de funcionar. ¿Anularlos?') && anular()}>
+            Anular todos los enlaces
+          </button>
         </div>
+        {enlace.aviso && <p className="ayuda" role="status">{enlace.aviso}</p>}
+        {enlace.texto && <input readOnly aria-label="Enlace para choferes" value={enlace.texto}
+          onFocus={(e) => e.target.select()} />}
+        {enlace.error && <p className="mensaje-error" role="alert">{enlace.error}</p>}
       </section>
-      )}
 
       {registros.length > 0 && (
         <section className="tarjeta">

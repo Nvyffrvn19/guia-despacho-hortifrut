@@ -17,7 +17,7 @@ const NORMALIZAR = {
 
 function cargar() {
   try {
-    return sanearGuia(JSON.parse(localStorage.getItem(CLAVE)));
+    return sanearGuia(JSON.parse(window.sessionStorage.getItem(CLAVE)));
   } catch {
     return guiaVacia();
   }
@@ -29,7 +29,7 @@ export function useGuia() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(CLAVE, JSON.stringify(guia));
+      window.sessionStorage.setItem(CLAVE, JSON.stringify(guia));
     } catch {
       // Navegación privada o almacenamiento bloqueado: se sigue sin borrador.
     }
