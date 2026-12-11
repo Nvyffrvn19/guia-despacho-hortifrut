@@ -1,26 +1,24 @@
 import { useState } from 'react';
+import { useTarea } from '../hooks/useTarea.js';
+import Cargando from './Cargando.jsx';
 
 export default function ConexionNube({ nube }) {
   const [datos, setDatos] = useState({ url: '', clave: '' });
-  const [ocupado, setOcupado] = useState(false);
   const [enlace, setEnlace] = useState({ texto: '', aviso: '' });
+  const copia = useTarea();
 
-  const copiarEnlace = async () => {
+  const conectar = (e) => {
+    e.preventDefault();
+    nube.conectar(datos);
+  };
+
+  const copiarEnlace = () => {
     setEnlace({ texto: '', aviso: '' });
-    try {
+    copia.ejecutar(async () => {
       const texto = await nube.enlaceChofer();
       const copiado = await navigator.clipboard.writeText(texto).then(() => true, () => false);
       setEnlace({ texto, aviso: copiado ? 'Enlace copiado.' : 'Selecciónalo y cópialo.' });
-    } catch (e) {
-      setEnlace({ texto: '', aviso: e.message });
-    }
-  };
-
-  const conectar = async (e) => {
-    e.preventDefault();
-    setOcupado(true);
-    await nube.conectar(datos);
-    setOcupado(false);
+    });
   };
 
   return (
@@ -28,12 +26,20 @@ export default function ConexionNube({ nube }) {
       <h2>Base de datos en línea</h2>
       {nube.conectada ? (
         <>
-          <p className="listo" role="status">Conectada a tu hoja de Google. Registros recientes: {nube.registros.length}.</p>
+          {nube.cargando && <Cargando>Leyendo la hoja de Google…</Cargando>}
+          {!nube.cargando && !nube.error && (
+            <p className="listo" role="status">Conectada a tu hoja de Google. Registros recientes: {nube.registros.length}.</p>
+          )}
           <div className="botones">
-            <button type="button" onClick={copiarEnlace}>Copiar enlace para choferes</button>
-            <button type="button" className="azul" onClick={nube.actualizar}>Actualizar</button>
+            <button type="button" disabled={copia.cargando} onClick={copiarEnlace}>
+              {copia.cargando ? 'Creando enlace…' : 'Copiar enlace para choferes'}
+            </button>
+            <button type="button" className="azul" disabled={nube.cargando} onClick={nube.actualizar}>
+              {nube.error ? 'Reintentar' : 'Actualizar'}
+            </button>
             <button type="button" className="secundario" onClick={nube.desconectar}>Desconectar</button>
           </div>
+          {copia.error && <p className="mensaje-error" role="alert">{copia.error}</p>}
           {enlace.aviso && <p className="ayuda" role="status">{enlace.aviso}</p>}
           {enlace.texto && (
             <input readOnly aria-label="Enlace para choferes" value={enlace.texto}
@@ -55,7 +61,7 @@ export default function ConexionNube({ nube }) {
             </label>
           </div>
           <div className="botones">
-            <button type="submit" disabled={ocupado}>{ocupado ? 'Conectando…' : 'Conectar'}</button>
+            <button type="submit" disabled={nube.cargando}>{nube.cargando ? 'Conectando…' : 'Conectar'}</button>
           </div>
         </form>
       )}

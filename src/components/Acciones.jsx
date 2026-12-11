@@ -1,59 +1,52 @@
 import { useState } from 'react';
+import { useTarea } from '../hooks/useTarea.js';
 import { imprimirPDF, puedeImprimirDirecto } from '../pdf/imprimir.js';
+import Cargando from './Cargando.jsx';
 
 // La librería de PDF es pesada: se descarga solo cuando se usa.
 const cargarPDF = () => import('../pdf/pdfDeGuia.js');
 
 export default function Acciones({ guia, avisos, pendientes, bloqueados, onCambio, onLimpiar, onGuardar, estaGuardada }) {
-  const [error, setError] = useState('');
+  const [errorGuardar, setErrorGuardar] = useState('');
+  const pdf = useTarea();
   const bloqueado = bloqueados.length > 0;
+  const sinPDF = bloqueado || pdf.cargando;
+  const FALLO_PDF = 'No se pudo crear el PDF. Revisa tu conexión, recarga la página e inténtalo otra vez.';
 
-  const descargar = async () => {
-    setError('');
-    try {
-      const { pdfDeGuia } = await cargarPDF();
-      const { blob, nombre } = await pdfDeGuia(guia);
-      const enlace = document.createElement('a');
-      enlace.href = URL.createObjectURL(blob);
-      enlace.download = nombre;
-      enlace.click();
-      setTimeout(() => URL.revokeObjectURL(enlace.href), 60_000);
-    } catch {
-      setError('No se pudo crear el PDF. Recarga la página e inténtalo otra vez.');
-    }
-  };
-
-  const crearURL = async () => {
+  const crearPDF = async () => {
     const { pdfDeGuia } = await cargarPDF();
-    return URL.createObjectURL((await pdfDeGuia(guia)).blob);
+    return pdfDeGuia(guia);
   };
+  const crearURL = async () => URL.createObjectURL((await crearPDF()).blob);
 
-  const verEnPestana = async () => {
-    setError('');
+  const descargar = () => pdf.ejecutar(async () => {
+    const { blob, nombre } = await crearPDF();
+    const enlace = document.createElement('a');
+    enlace.href = URL.createObjectURL(blob);
+    enlace.download = nombre;
+    enlace.click();
+    setTimeout(() => URL.revokeObjectURL(enlace.href), 60_000);
+  }, FALLO_PDF);
+
+  const abrirPestana = async () => {
     // La pestaña se abre antes de esperar, para que el navegador no la bloquee.
     const ventana = window.open('', '_blank');
-    if (!ventana) {
-      setError('El navegador bloqueó la pestaña. Permite las ventanas emergentes de este sitio.');
-      return;
-    }
+    if (!ventana) throw new Error('El navegador bloqueó la pestaña. Permite las ventanas emergentes de este sitio.');
     ventana.opener = null;
     try {
       ventana.location.href = await crearURL();
     } catch {
       ventana.close();
-      setError('No se pudo crear el PDF. Recarga la página e inténtalo otra vez.');
+      throw new Error(FALLO_PDF);
     }
   };
+  const verEnPestana = () => pdf.ejecutar(abrirPestana);
 
-  const imprimir = async () => {
+  const imprimir = () => {
     // En celulares no hay impresión directa: se muestra el PDF en otra pestaña.
     if (!puedeImprimirDirecto()) return verEnPestana();
-    setError('');
-    try {
-      await imprimirPDF(await crearURL());
-    } catch {
-      setError('No se pudo abrir la impresión. Usa "Ver en pestaña nueva".');
-    }
+    return pdf.ejecutar(async () => imprimirPDF(await crearURL()),
+      'No se pudo abrir la impresión. Usa "Ver en pestaña nueva".');
   };
 
   const limpiar = () => {
@@ -61,7 +54,7 @@ export default function Acciones({ guia, avisos, pendientes, bloqueados, onCambi
   };
 
   const guardar = () => {
-    setError(onGuardar() ? '' : 'Este navegador no permite guardar (¿modo incógnito?).');
+    setErrorGuardar(onGuardar() ? '' : 'Este navegador no permite guardar (¿modo incógnito?).');
   };
 
   return (
@@ -95,11 +88,11 @@ export default function Acciones({ guia, avisos, pendientes, bloqueados, onCambi
       </label>
       <div className="botones">
         <button type="button" className="azul" onClick={guardar}>Guardar guía</button>
-        <button type="button" disabled={bloqueado} onClick={verEnPestana}>
+        <button type="button" disabled={sinPDF} onClick={verEnPestana}>
           Ver en pestaña nueva
         </button>
-        <button type="button" className="azul" disabled={bloqueado} onClick={imprimir}>Imprimir</button>
-        <button type="button" className="secundario" disabled={bloqueado} onClick={descargar}>
+        <button type="button" className="azul" disabled={sinPDF} onClick={imprimir}>Imprimir</button>
+        <button type="button" className="secundario" disabled={sinPDF} onClick={descargar}>
           Descargar PDF
         </button>
         <button type="button" className="secundario" onClick={limpiar}>Nueva guía</button>
@@ -110,7 +103,9 @@ export default function Acciones({ guia, avisos, pendientes, bloqueados, onCambi
       <p className="ayuda">
         Ver o imprimir no borra nada: puedes corregir un dato y volver a generarla.
       </p>
-      {error && <p className="mensaje-error" role="alert">{error}</p>}
+      {pdf.cargando && <Cargando>Preparando el PDF…</Cargando>}
+      {pdf.error && <p className="mensaje-error" role="alert">{pdf.error}</p>}
+      {errorGuardar && <p className="mensaje-error" role="alert">{errorGuardar}</p>}
     </section>
   );
 }

@@ -96,7 +96,7 @@ export default function App() {
             onCambio={cambiarDespacho}>
             <EstadoContenedor contenedor={guia.despacho.contenedor} registros={registros}
               enLinea={nube.conectada} buscando={nube.buscando} error={nube.error}
-              onIr={() => ir('camioneros')} />
+              onIr={() => ir('camioneros')} onReintentar={nube.revisar} />
           </Campos>
         </div>
         <div id="embarque">

@@ -17,7 +17,10 @@ export function imprimirPDF(url) {
   anterior = { marco, url };
 
   return new Promise((resolve, reject) => {
+    // Si el visor nunca carga, se avisa en vez de quedar "preparando" para siempre.
+    const limite = setTimeout(() => reject(new Error('El PDF no cargó')), 15_000);
     marco.onload = () => {
+      clearTimeout(limite);
       // Pequeña espera para que el visor de PDF termine de dibujar.
       setTimeout(() => {
         try {

@@ -1,7 +1,8 @@
 import { buscarCamionero, claveContenedor } from '../domain/camioneros.js';
+import Cargando from './Cargando.jsx';
 
 /** Dice de dónde salieron los datos del chofer, para revisarlos antes de imprimir. */
-export default function EstadoContenedor({ contenedor, registros, enLinea, buscando, error, onIr }) {
+export default function EstadoContenedor({ contenedor, registros, enLinea, buscando, error, onIr, onReintentar }) {
   if (!registros.length && !enLinea) {
     return (
       <p className="ayuda">
@@ -19,8 +20,15 @@ export default function EstadoContenedor({ contenedor, registros, enLinea, busca
       </p>
     );
   }
-  if (buscando) return <p className="ayuda" role="status">Buscando en la base…</p>;
-  if (error) return <p className="mensaje-error" role="alert">{error}</p>;
+  if (buscando) return <Cargando>Buscando en la base…</Cargando>;
+  if (error) {
+    return (
+      <p className="mensaje-error" role="alert">
+        {error}{' '}
+        <button type="button" className="enlace" onClick={onReintentar}>Reintentar</button>
+      </p>
+    );
+  }
   return (
     <p className="ayuda" role="status">
       {claveContenedor(contenedor).length >= 11

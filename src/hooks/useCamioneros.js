@@ -15,12 +15,14 @@ export function useCamioneros(alLeer) {
   const [datos, setDatos] = useState(VACIO);
   const [manejador, setManejador] = useState(null);
   const [error, setError] = useState('');
+  const [leyendo, setLeyendo] = useState(false);
   const aviso = useRef(alLeer);
 
   useEffect(() => { aviso.current = alLeer; });
 
   const leer = useCallback(async (archivo) => {
     setError('');
+    setLeyendo(true);
     try {
       if (archivo.size > MAXIMO) throw new Error('El archivo es demasiado grande (máximo 10 MB).');
       const { readSheet } = await import('read-excel-file/universal-single-thread');
@@ -29,6 +31,8 @@ export function useCamioneros(alLeer) {
       aviso.current(registros);
     } catch (e) {
       setError(e.message.startsWith('El ') ? e.message : 'No pude leer el archivo. Debe ser un Excel .xlsx.');
+    } finally {
+      setLeyendo(false);
     }
   }, []);
 
@@ -93,6 +97,7 @@ export function useCamioneros(alLeer) {
   return {
     ...datos,
     error,
+    leyendo,
     nombreRecordado: manejador?.name ?? '',
     elegir,
     leer,

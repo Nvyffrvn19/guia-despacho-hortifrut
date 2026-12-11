@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { puedeRecordarArchivo } from '../hooks/useCamioneros.js';
+import Cargando from './Cargando.jsx';
 
 const VISIBLES = 50;
 
 export default function Camioneros({ fuente, registros, enLinea, onUsar }) {
   const [busqueda, setBusqueda] = useState('');
-  const { registros: delArchivo, faltan, archivo, leido, error, nombreRecordado, elegir, leer, actualizar, desconectar } = fuente;
+  const { registros: delArchivo, faltan, archivo, leido, leyendo, error, nombreRecordado, elegir, leer, actualizar, desconectar } = fuente;
 
   const buscado = busqueda.trim().toLowerCase();
   const coincidencias = registros
@@ -28,6 +29,7 @@ export default function Camioneros({ fuente, registros, enLinea, onUsar }) {
             no se sube a internet ni se guarda una copia.
           </p>
         )}
+        {leyendo && <Cargando>Leyendo el Excel…</Cargando>}
         {faltan.length > 0 && <p className="avisos solo">No encontré estas preguntas: {faltan.join(', ')}.</p>}
         {error && <p className="mensaje-error" role="alert">{error}</p>}
 

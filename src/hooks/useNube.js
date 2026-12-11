@@ -7,7 +7,8 @@ export function useNube(contenedor, alEncontrar) {
   const [conexion, setConexion] = useState(conexionGuardada);
   const [registros, setRegistros] = useState([]);
   const [error, setError] = useState('');
-  const [buscando, setBuscando] = useState(false);
+  const [cargando, setCargando] = useState(() => Boolean(conexionGuardada()));
+  const [terminada, setTerminada] = useState('');
   const [revision, setRevision] = useState(0);
   const aviso = useRef(alEncontrar);
   const revisar = useCallback(() => setRevision((n) => n + 1), []);
@@ -22,6 +23,7 @@ export function useNube(contenedor, alEncontrar) {
 
   const actualizar = useCallback(async (c) => {
     setError('');
+    setCargando(true);
     try {
       const { registros: lista } = await llamar(c, 'listar');
       setRegistros(lista);
@@ -29,21 +31,28 @@ export function useNube(contenedor, alEncontrar) {
     } catch (e) {
       setError(e.message);
       return false;
+    } finally {
+      setCargando(false);
     }
   }, []);
 
   useEffect(() => {
     const guardada = conexionGuardada();
-    if (guardada) llamar(guardada, 'listar').then((r) => setRegistros(r.registros), (e) => setError(e.message));
+    if (!guardada) return;
+    llamar(guardada, 'listar')
+      .then((r) => setRegistros(r.registros), (e) => setError(e.message))
+      .finally(() => setCargando(false));
   }, []);
 
   // Se consulta la hoja al escribir un contenedor, al abrir una guía guardada y al volver a la página.
+  // "Buscando" se deduce: hay una búsqueda pedida que todavía no termina.
+  const clave = claveContenedor(contenedor);
+  const peticion = conexion && clave.length >= 11 ? `${clave}|${revision}` : '';
+
   useEffect(() => {
-    const clave = claveContenedor(contenedor);
-    if (!conexion || clave.length < 11) return undefined;
+    if (!peticion) return undefined;
     let vigente = true;
     const espera = setTimeout(async () => {
-      setBuscando(true);
       try {
         const { registro } = await llamar(conexion, 'buscar', { contenedor: clave });
         if (vigente && registro) {
@@ -54,14 +63,14 @@ export function useNube(contenedor, alEncontrar) {
       } catch (e) {
         if (vigente) setError(e.message);
       } finally {
-        setBuscando(false);
+        if (vigente) setTerminada(peticion);
       }
     }, 500);
     return () => {
       vigente = false;
       clearTimeout(espera);
     };
-  }, [conexion, contenedor, revision]);
+  }, [conexion, clave, peticion]);
 
   const conectar = async (nueva) => {
     const limpia = { url: nueva.url.trim(), clave: nueva.clave.trim() };
@@ -75,6 +84,7 @@ export function useNube(contenedor, alEncontrar) {
     setConexion(null);
     setRegistros([]);
     setError('');
+    setCargando(false);
   };
 
   const registrar = async (datos) => {
@@ -90,7 +100,7 @@ export function useNube(contenedor, alEncontrar) {
   };
 
   return {
-    revisar, enlaceChofer, conectada: Boolean(conexion), registros, error, buscando,
+    revisar, enlaceChofer, conectada: Boolean(conexion), registros, error, cargando, buscando: Boolean(peticion) && terminada !== peticion,
     conectar, desconectar, registrar, actualizar: () => actualizar(conexion),
   };
 }

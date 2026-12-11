@@ -2,6 +2,8 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
 import FormularioChofer from './components/FormularioChofer.jsx';
+import LimiteDeError from './components/LimiteDeError.jsx';
+import SinConexion from './components/SinConexion.jsx';
 import { leerEnlaceChofer } from './domain/nube.js';
 import './styles/app.css';
 
@@ -13,6 +15,9 @@ window.addEventListener('hashchange', () => {
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    {enlace ? <FormularioChofer enlace={enlace} /> : <App />}
+    <LimiteDeError>
+      <SinConexion />
+      {enlace ? <FormularioChofer enlace={enlace} /> : <App />}
+    </LimiteDeError>
   </StrictMode>,
 );
