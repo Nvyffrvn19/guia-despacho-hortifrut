@@ -1,10 +1,11 @@
 import { formatearRut } from '../domain/formato.js';
 import { MAX_TEXTO } from '../domain/guia.js';
 
-export default function Campos({ titulo, campos, valores, onCambio }) {
+export default function Campos({ titulo, campos, valores, onCambio, children }) {
   return (
     <section className="tarjeta">
       <h2>{titulo}</h2>
+      {children}
       <div className="rejilla">
         {campos.map((c) => (
           <label key={c.id} className="campo">

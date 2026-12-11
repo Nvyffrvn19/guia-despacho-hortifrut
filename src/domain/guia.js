@@ -2,6 +2,7 @@ import {
   CAMPOS_DESPACHO, CAMPOS_EMBARQUE, MAX_PALLETS, PALLETS_POR_DEFECTO,
   TEMPERATURA, TIPOS_TRASLADO, ATMOSFERAS,
 } from '../config/catalogos.js';
+import { DESTINO } from './camioneros.js';
 import { formatearTemperatura, hoyISO, leerTemperatura, rutValido } from './formato.js';
 import { foliosRepetidos } from './folios.js';
 import { esEmbalajeConocido } from './materiales.js';
@@ -20,6 +21,7 @@ export function guiaVacia() {
     despacho: camposVacios(CAMPOS_DESPACHO),
     filas: Array.from({ length: PALLETS_POR_DEFECTO }, filaVacia),
     totalCajas: '',
+    autollenado: {}, // datos del chofer puestos por el contenedor
     responsable: '',
     hoja: 'a4', // tamaño de la planilla original
   };
@@ -48,6 +50,9 @@ export function sanearGuia(datos) {
     despacho: grupo(CAMPOS_DESPACHO, datos.despacho),
     filas,
     totalCajas: texto(datos.totalCajas),
+    autollenado: Object.fromEntries(Object.values(DESTINO)
+      .map((k) => [k, texto(datos.autollenado?.[k])])
+      .filter(([, v]) => v)),
     responsable: texto(datos.responsable),
     hoja: datos.hoja === 'letter' ? 'letter' : 'a4',
   };

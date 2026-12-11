@@ -37,6 +37,16 @@ La web quita la parte repetida del folio,
 ordena de menor a mayor, pone el embalaje según el material, suma las cajas y anota la orden.
 La temperatura se digita aparte. No subas exportaciones reales al repositorio.
 
+## Camioneros (Excel del formulario)
+El menú de tres rayas abre la sección **Camioneros**. Ahí se elige el Excel de respuestas (.xlsx).
+Preguntas del formulario: `Nombre y Apellido`, `RUT`, `Número de Teléfono`, `Patente Camión`,
+`Patente Chasis`, `N° Sello`, `N° Contenedor`, `Empresa Transporte`. Luego, al escribir el
+contenedor en la guía se rellenan los datos del chofer.
+
+El archivo se lee en el computador: no se sube a ningún servidor y los registros viven solo en
+memoria. En Chrome y Edge se recuerda qué archivo era para releerlo. Los datos puestos en la guía
+sí quedan en el borrador del navegador hasta presionar **Nueva guía**.
+
 ## Ajustes
 Embalajes, plantas, rango de temperatura (fuera de él no se genera el PDF) y cantidad de pallets: `src/config/catalogos.js`.
 

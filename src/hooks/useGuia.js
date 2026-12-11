@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { MAX_PALLETS, PALLETS_POR_DEFECTO } from '../config/catalogos.js';
+import { autocompletar } from '../domain/camioneros.js';
 import { acortarFolio } from '../domain/exportacion.js';
 import { COLUMNAS } from '../domain/folios.js';
 import { embalajeDe } from '../domain/materiales.js';
@@ -90,7 +91,18 @@ export function useGuia() {
       };
     });
 
+  /** Cambia el contenedor y trae los datos de su chofer. */
+  const cambiarContenedor = (contenedor, registros) =>
+    setGuia((g) => ({
+      ...g,
+      ...autocompletar({ ...g, despacho: { ...g.despacho, contenedor } }, registros),
+    }));
+
+  /** Tras leer el Excel: completa el contenedor que ya estaba escrito. */
+  const refrescarChofer = (registros) =>
+    setGuia((g) => ({ ...g, ...autocompletar(g, registros) }));
+
   const limpiar = () => setGuia(guiaVacia());
 
-  return { guia, cambiar, cambiarEn, cambiarFila, cantidadFilas, pegar, cargarOrden, embalajeATodos, limpiar };
+  return { guia, cambiarContenedor, refrescarChofer, cambiar, cambiarEn, cambiarFila, cantidadFilas, pegar, cargarOrden, embalajeATodos, limpiar };
 }

@@ -6,6 +6,7 @@ import { foliosRepetidos, leerPegado, normalizarEmbalaje } from '../src/domain/f
 import { camposSinRellenar, conFecha, guiaVacia, palletsBloqueados, sanearGuia } from '../src/domain/guia.js';
 import { seccionActiva } from '../src/domain/navegacion.js';
 import { acortarFolio, leerColumnas, leerExportacion } from '../src/domain/exportacion.js';
+import { autocompletar, buscarCamionero, leerCamioneros } from '../src/domain/camioneros.js';
 import { crearPDF, nombreArchivo } from '../src/pdf/generarPDF.js';
 
 describe('formato', () => {
@@ -147,5 +148,50 @@ describe('Excel de exportación', () => {
   });
   it('ignora texto sin folios', () => {
     expect(leerExportacion('hola\tmundo')).toEqual([]);
+  });
+});
+
+describe('camioneros', () => {
+  // Datos inventados, con las columnas que agrega Microsoft Forms.
+  const matriz = [
+    ['Id', 'Hora de finalización', 'Nombre', 'Nombre y Apellido', 'RUT', 'Número de Teléfono',
+      'Patente Camión', 'Patente Chasis', 'Sello Naviera (N° Sello)', 'N° Contenedor', 'Empresa Transporte'],
+    [1, new Date(Date.UTC(2026, 11, 9)), 'Cuenta Empresa', 'Chofer Uno', '123456785', 911111111,
+      'abcd11', 'efgh22', 'S-1', 'ABCU 123456-7', 'Transportes Uno'],
+    [2, new Date(Date.UTC(2026, 11, 10)), 'Cuenta Empresa', 'Chofer Dos', '', '', '', '', '', 'XYZU7654321', ''],
+  ];
+  const { registros, faltan } = leerCamioneros(matriz);
+  const despacho = (contenedor, extra) => ({
+    contenedor, chofer: '', rutChofer: '', telefonoChofer: '', patenteCamion: '',
+    patenteChasis: '', sello: '', empresaTransporte: '', ...extra,
+  });
+
+  it('reconoce las preguntas y toma el nombre del chofer, no el de la cuenta', () => {
+    expect(faltan).toEqual([]);
+    expect(registros[0]).toMatchObject({
+      nombre: 'Chofer Uno', rut: '12.345.678-5', telefono: '911111111', patenteCamion: 'ABCD11',
+      patenteChasis: 'EFGH22', sello: 'S-1', contenedor: 'ABCU1234567', fecha: '09-12-2026',
+    });
+  });
+  it('autocompleta al escribir el contenedor', () => {
+    const r = autocompletar({ despacho: despacho('abcu1234567') }, registros);
+    expect(r.despacho).toMatchObject({ chofer: 'Chofer Uno', sello: 'S-1', empresaTransporte: 'Transportes Uno' });
+  });
+  it('no deja datos del chofer anterior al cambiar de contenedor', () => {
+    const uno = autocompletar({ despacho: despacho('ABCU1234567') }, registros);
+    const dos = autocompletar({ ...uno, despacho: { ...uno.despacho, contenedor: 'XYZU7654321' } }, registros);
+    expect(dos.despacho).toMatchObject({ chofer: 'Chofer Dos', rutChofer: '', sello: '' });
+    const nada = autocompletar({ ...dos, despacho: { ...dos.despacho, contenedor: 'XYZU765432' } }, []);
+    expect(nada.despacho.chofer).toBe('');
+  });
+  it('respeta lo que se escribió a mano', () => {
+    const r = autocompletar({ despacho: despacho('NADA0000000', { chofer: 'A mano' }) }, registros);
+    expect(r.despacho.chofer).toBe('A mano');
+  });
+  it('usa la respuesta más reciente', () => {
+    expect(buscarCamionero([...registros, { ...registros[0], nombre: 'Nuevo' }], 'ABCU1234567').nombre).toBe('Nuevo');
+  });
+  it('explica si faltan preguntas obligatorias', () => {
+    expect(() => leerCamioneros([['Hola']])).toThrow(/Contenedor/);
   });
 });

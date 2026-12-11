@@ -32,7 +32,7 @@ body {
   background: var(--blanco); border-bottom: 1px solid var(--borde);
 }
 .navegacion ul {
-  display: flex; max-width: 860px; margin: 0 auto; padding: 6px 8px; gap: 4px; list-style: none;
+  display: flex; max-width: 860px; margin: 0 auto; padding: 6px 8px 6px 60px; gap: 4px; list-style: none;
 }
 .navegacion li { flex: 1; min-width: 0; }
 .navegacion a {
@@ -152,4 +152,40 @@ footer { text-align: center; color: var(--suave); font-size: 0.8rem; padding: 8p
   .columna-titulo select { width: 100%; padding: 1px; }
   .celda input { padding: 6px 4px; }
   .celda .numero { width: 18px; font-size: 0.8rem; }
+}
+
+.hamburguesa {
+  position: fixed; top: 6px; left: 8px; z-index: 20;
+  width: 44px; height: 40px; padding: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  background: var(--denim); border: 1px solid var(--blanco);
+}
+.hamburguesa span { width: 22px; height: 3px; border-radius: 2px; background: var(--blanco); }
+.menu {
+  position: fixed; inset: 0 auto 0 0; margin: 0; padding: 0; border: 0;
+  width: min(270px, 80vw); height: 100%; max-height: none;
+  background: var(--denim); color: var(--blanco);
+}
+.menu::backdrop { background: rgb(0 0 0 / 0.45); }
+.menu nav { display: flex; flex-direction: column; gap: 6px; padding: 12px; }
+.menu .cerrar { align-self: flex-end; background: transparent; font-size: 1.6rem; line-height: 1; padding: 4px 12px; }
+.menu .opcion { background: transparent; text-align: left; padding: 12px 14px; }
+.menu .opcion[aria-current] { background: var(--blanco); color: var(--denim); border-left: 6px solid var(--fresa); }
+.menu[open] { animation: entrar 0.2s ease-out; }
+@keyframes entrar { from { transform: translateX(-100%); } }
+@media (prefers-reduced-motion: reduce) { .menu[open] { animation: none; } }
+.lista { list-style: none; padding: 0; margin: 12px 0 0; }
+.lista li {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  border-top: 1px solid var(--borde); padding: 10px 0; overflow-wrap: anywhere;
+}
+.lista small { display: block; color: var(--suave); }
+.lista button { flex: none; }
+.avisos.solo { padding-left: 10px; }
+button.enlace { background: none; border: 0; padding: 0; color: var(--denim); text-decoration: underline; }
+@media (max-width: 480px) {
+  .navegacion ul { padding: 6px 4px 6px 58px; gap: 2px; }
+  .navegacion li { flex: 1 1 auto; }
+  .navegacion a { font-size: 0.72rem; padding: 10px 2px; }
+  .lista li { flex-direction: column; align-items: flex-start; }
 }
