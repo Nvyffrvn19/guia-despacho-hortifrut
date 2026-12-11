@@ -51,9 +51,10 @@ export default function App() {
       && !window.confirm('La guía en pantalla tiene datos sin guardar y se perderán. ¿Abrir la otra?')) return;
     if (elegida.id !== borrador.id) {
       abrir(elegida);
-      refrescarChofer(registros); // el chofer pudo registrarse después de guardarla
+      refrescarChofer(registros);
       setNumeroGuia((n) => n + 1);
     }
+    nube.revisar(); // el chofer pudo registrarse después de guardarla
     ir('guia');
   };
   const usarEnGuia = (contenedor) => {

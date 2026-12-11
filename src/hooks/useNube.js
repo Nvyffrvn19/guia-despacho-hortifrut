@@ -8,7 +8,15 @@ export function useNube(contenedor, alEncontrar) {
   const [registros, setRegistros] = useState([]);
   const [error, setError] = useState('');
   const [buscando, setBuscando] = useState(false);
+  const [revision, setRevision] = useState(0);
   const aviso = useRef(alEncontrar);
+  const revisar = useCallback(() => setRevision((n) => n + 1), []);
+
+  // El chofer puede registrarse mientras la página sigue abierta: al volver a ella se busca otra vez.
+  useEffect(() => {
+    window.addEventListener('focus', revisar);
+    return () => window.removeEventListener('focus', revisar);
+  }, [revisar]);
 
   useEffect(() => { aviso.current = alEncontrar; });
 
@@ -29,7 +37,7 @@ export function useNube(contenedor, alEncontrar) {
     if (guardada) llamar(guardada, 'listar').then((r) => setRegistros(r.registros), (e) => setError(e.message));
   }, []);
 
-  // Al escribir un contenedor completo se consulta la hoja: trae las respuestas más nuevas.
+  // Se consulta la hoja al escribir un contenedor, al abrir una guía guardada y al volver a la página.
   useEffect(() => {
     const clave = claveContenedor(contenedor);
     if (!conexion || clave.length < 11) return undefined;
@@ -53,7 +61,7 @@ export function useNube(contenedor, alEncontrar) {
       vigente = false;
       clearTimeout(espera);
     };
-  }, [conexion, contenedor]);
+  }, [conexion, contenedor, revision]);
 
   const conectar = async (nueva) => {
     const limpia = { url: nueva.url.trim(), clave: nueva.clave.trim() };
@@ -82,7 +90,7 @@ export function useNube(contenedor, alEncontrar) {
   };
 
   return {
-    enlaceChofer, conectada: Boolean(conexion), registros, error, buscando,
+    revisar, enlaceChofer, conectada: Boolean(conexion), registros, error, buscando,
     conectar, desconectar, registrar, actualizar: () => actualizar(conexion),
   };
 }
