@@ -71,6 +71,13 @@ computador. En el computador solo queda el borrador de la pestaña abierta (se b
 **Límites a tener presentes:** el cifrado en reposo es del proveedor (no de extremo a extremo); el plan gratuito
 puede pausar el proyecto tras una semana sin uso; la IP del chofer la informa el proveedor y no es infalsificable.
 
+## Publicación en Cloudflare Pages
+Gratis, permite uso comercial y no cobra por estar sin uso en invierno. Las cabeceras de seguridad
+están en `public/_headers` (CSP estricto, HSTS, anti-clickjacking, sin cámara ni micrófono).
+Configuración: Build command `npm run build`, Output `dist`, variables `NODE_VERSION=22`,
+`VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`. Tras cambiar de dirección, agrega la nueva en
+`privado.origenes` (ver `supabase/origen.sql`). Si cambias de proyecto Supabase, actualiza `connect-src` en `_headers`.
+
 ## Ajustes
 Embalajes, plantas, rango de temperatura (fuera de él no se genera el PDF) y cantidad de pallets: `src/config/catalogos.js`.
 
