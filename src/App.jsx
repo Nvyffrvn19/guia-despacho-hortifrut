@@ -2,21 +2,27 @@ import { useState } from 'react';
 import Acciones from './components/Acciones.jsx';
 import Camioneros from './components/Camioneros.jsx';
 import Campos from './components/Campos.jsx';
+import ConexionNube from './components/ConexionNube.jsx';
 import EstadoContenedor from './components/EstadoContenedor.jsx';
 import Menu, { VISTAS } from './components/Menu.jsx';
 import Navegacion from './components/Navegacion.jsx';
 import Pallets from './components/Pallets.jsx';
+import RegistroCamionero from './components/RegistroCamionero.jsx';
 import Traslado from './components/Traslado.jsx';
 import { CAMPOS_DESPACHO, CAMPOS_EMBARQUE, EMPRESA } from './config/catalogos.js';
 import { camposSinRellenar, conFecha, MAX_TEXTO, palletsBloqueados, revisarGuia } from './domain/guia.js';
 import { useCamioneros } from './hooks/useCamioneros.js';
 import { useGuia } from './hooks/useGuia.js';
+import { useNube } from './hooks/useNube.js';
 
 export default function App() {
   const {
     guia: borrador, cambiar, cambiarEn, cambiarContenedor, refrescarChofer, limpiar, ...tabla
   } = useGuia();
   const camioneros = useCamioneros(refrescarChofer);
+  const nube = useNube(borrador.despacho.contenedor, refrescarChofer);
+  // La base en línea manda; el archivo Excel queda como alternativa.
+  const registros = nube.conectada ? nube.registros : camioneros.registros;
   const [vista, setVista] = useState('guia');
   const guia = conFecha(borrador);
   const [numeroGuia, setNumeroGuia] = useState(0);
@@ -30,11 +36,11 @@ export default function App() {
     window.scrollTo(0, 0);
   };
   const usarEnGuia = (contenedor) => {
-    cambiarContenedor(contenedor, camioneros.registros);
+    cambiarContenedor(contenedor, registros);
     ir('guia');
   };
   const cambiarDespacho = (campo, valor) => (campo === 'contenedor'
-    ? cambiarContenedor(valor, camioneros.registros)
+    ? cambiarContenedor(valor, registros)
     : cambiarEn('despacho', campo, valor));
 
   return (
@@ -47,7 +53,9 @@ export default function App() {
       {vista === 'guia' && <Navegacion />}
       {vista === 'camioneros' && (
         <main>
-          <Camioneros fuente={camioneros} onUsar={usarEnGuia} />
+          <ConexionNube nube={nube} />
+          {nube.conectada && <RegistroCamionero onRegistrar={nube.registrar} onUsar={usarEnGuia} />}
+          <Camioneros fuente={camioneros} registros={registros} enLinea={nube.conectada} onUsar={usarEnGuia} />
         </main>
       )}
       {/* La guía se oculta, no se desmonta: así no se pierde lo pegado. */}
@@ -58,7 +66,8 @@ export default function App() {
         <div id="despacho">
           <Campos titulo="Datos Despacho" campos={CAMPOS_DESPACHO} valores={guia.despacho}
             onCambio={cambiarDespacho}>
-            <EstadoContenedor contenedor={guia.despacho.contenedor} registros={camioneros.registros}
+            <EstadoContenedor contenedor={guia.despacho.contenedor} registros={registros}
+              enLinea={nube.conectada} buscando={nube.buscando} error={nube.error}
               onIr={() => ir('camioneros')} />
           </Campos>
         </div>
@@ -90,7 +99,11 @@ export default function App() {
             bloqueados={palletsBloqueados(guia)} onCambio={cambiar} onLimpiar={nuevaGuia} />
         </div>
       </main>
-      <footer>Los datos quedan solo en este navegador; no se envían a ningún servidor.</footer>
+      <footer>
+        {nube.conectada
+          ? 'La guía queda en este navegador. Los camioneros se guardan en tu hoja de Google.'
+          : 'Los datos quedan solo en este navegador; no se envían a ningún servidor.'}
+      </footer>
     </>
   );
 }

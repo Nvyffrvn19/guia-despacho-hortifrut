@@ -3,7 +3,7 @@ import globals from 'globals';
 import hooks from 'eslint-plugin-react-hooks';
 
 export default [
-  { ignores: ['dist'] },
+  { ignores: ['dist', 'google-apps-script'] },
   js.configs.recommended,
   hooks.configs.flat.recommended,
   {

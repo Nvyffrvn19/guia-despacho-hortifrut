@@ -1,12 +1,12 @@
 import { buscarCamionero, claveContenedor } from '../domain/camioneros.js';
 
 /** Dice de dónde salieron los datos del chofer, para revisarlos antes de imprimir. */
-export default function EstadoContenedor({ contenedor, registros, onIr }) {
-  if (!registros.length) {
+export default function EstadoContenedor({ contenedor, registros, enLinea, buscando, error, onIr }) {
+  if (!registros.length && !enLinea) {
     return (
       <p className="ayuda">
         Para rellenar al chofer con el contenedor,{' '}
-        <button type="button" className="enlace" onClick={onIr}>conecta el Excel de camioneros</button>.
+        <button type="button" className="enlace" onClick={onIr}>conecta la base de camioneros</button>.
       </p>
     );
   }
@@ -19,10 +19,12 @@ export default function EstadoContenedor({ contenedor, registros, onIr }) {
       </p>
     );
   }
+  if (buscando) return <p className="ayuda" role="status">Buscando en la base…</p>;
+  if (error) return <p className="mensaje-error" role="alert">{error}</p>;
   return (
     <p className="ayuda" role="status">
       {claveContenedor(contenedor).length >= 11
-        ? 'Ese contenedor no está en el Excel. Actualiza la lista o escribe los datos a mano.'
+        ? 'Ese contenedor no está registrado. Regístralo o escribe los datos a mano.'
         : 'Escribe el N° Contenedor completo y se rellenan los datos del chofer.'}
     </p>
   );

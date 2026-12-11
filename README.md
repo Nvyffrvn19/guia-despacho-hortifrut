@@ -47,6 +47,19 @@ El archivo se lee en el computador: no se sube a ningún servidor y los registro
 memoria. En Chrome y Edge se recuerda qué archivo era para releerlo. Los datos puestos en la guía
 sí quedan en el borrador del navegador hasta presionar **Nueva guía**.
 
+## Base de datos en línea (Hoja de Google)
+1. Crea una hoja de cálculo en Google (idealmente con la cuenta de la empresa).
+2. **Extensiones → Apps Script**, borra lo que haya, pega `google-apps-script/Codigo.gs` y guarda.
+3. Elige la función `configurar` y presiona **Ejecutar**. Autoriza y copia la clave del registro.
+4. **Implementar → Nueva implementación → Aplicación web**. Ejecutar como: **Yo**.
+   Quién tiene acceso: **Cualquier usuario**. Copia la dirección que termina en `/exec`.
+5. En la web: menú → **Camioneros**, pega la dirección y la clave.
+
+La hoja sigue siendo privada; la web solo accede mediante la clave y por HTTPS. Quien tenga la
+dirección **y** la clave puede leer y agregar registros: trátala como una contraseña y no la subas
+a GitHub. Si se filtra, ejecuta `nuevaClave`. Si cambias el código, publica una **nueva versión**
+de la implementación.
+
 ## Ajustes
 Embalajes, plantas, rango de temperatura (fuera de él no se genera el PDF) y cantidad de pallets: `src/config/catalogos.js`.
 

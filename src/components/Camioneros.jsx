@@ -3,9 +3,9 @@ import { puedeRecordarArchivo } from '../hooks/useCamioneros.js';
 
 const VISIBLES = 50;
 
-export default function Camioneros({ fuente, onUsar }) {
+export default function Camioneros({ fuente, registros, enLinea, onUsar }) {
   const [busqueda, setBusqueda] = useState('');
-  const { registros, faltan, archivo, leido, error, nombreRecordado, elegir, leer, actualizar, desconectar } = fuente;
+  const { registros: delArchivo, faltan, archivo, leido, error, nombreRecordado, elegir, leer, actualizar, desconectar } = fuente;
 
   const buscado = busqueda.trim().toLowerCase();
   const coincidencias = registros
@@ -14,11 +14,12 @@ export default function Camioneros({ fuente, onUsar }) {
 
   return (
     <>
+      {!enLinea && (
       <section className="tarjeta">
-        <h2>Excel del formulario</h2>
+        <h2>O usar un archivo Excel</h2>
         {archivo ? (
           <p className="listo" role="status">
-            <strong>{archivo}</strong>: {registros.length} registros, leído a las{' '}
+            <strong>{archivo}</strong>: {delArchivo.length} registros, leído a las{' '}
             {leido.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false })}.
           </p>
         ) : (
@@ -50,6 +51,7 @@ export default function Camioneros({ fuente, onUsar }) {
           )}
         </div>
       </section>
+      )}
 
       {registros.length > 0 && (
         <section className="tarjeta">

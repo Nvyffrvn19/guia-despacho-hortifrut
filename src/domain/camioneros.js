@@ -90,19 +90,24 @@ export function buscarCamionero(registros, contenedor) {
 }
 
 /**
- * Rellena los datos del chofer según el contenedor. Antes borra lo que se había rellenado
- * solo (y nadie modificó), para que nunca quede el chofer de otra carga.
+ * Rellena los datos del chofer según el contenedor.
+ * - `cambio`: se escribió otro contenedor. Se borra TODO lo que venía del anterior.
+ * - sin `cambio` (se releyó la base): nunca se pisa lo que corregiste a mano.
  */
-export function autocompletar({ despacho, autollenado }, registros) {
+export function autocompletar({ despacho, autollenado = {} }, registros, { cambio = false } = {}) {
+  const registro = buscarCamionero(registros, despacho.contenedor);
+  if (!cambio && !registro) return { despacho, autollenado };
+
   const nuevo = { ...despacho };
-  for (const [campo, valor] of Object.entries(autollenado ?? {})) {
-    if (nuevo[campo] === valor) nuevo[campo] = '';
+  for (const [campo, valor] of Object.entries(autollenado)) {
+    if (cambio || nuevo[campo] === valor) nuevo[campo] = '';
   }
-  const registro = buscarCamionero(registros, nuevo.contenedor);
   const puesto = {};
   if (registro) {
     for (const [origen, destino] of Object.entries(DESTINO)) {
-      if (registro[origen]) nuevo[destino] = puesto[destino] = registro[origen];
+      if (!registro[origen]) continue;
+      puesto[destino] = registro[origen];
+      if (cambio || !nuevo[destino]) nuevo[destino] = registro[origen];
     }
   }
   return { despacho: nuevo, autollenado: puesto };

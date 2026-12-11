@@ -179,14 +179,20 @@ describe('camioneros', () => {
   });
   it('no deja datos del chofer anterior al cambiar de contenedor', () => {
     const uno = autocompletar({ despacho: despacho('ABCU1234567') }, registros);
-    const dos = autocompletar({ ...uno, despacho: { ...uno.despacho, contenedor: 'XYZU7654321' } }, registros);
+    const corregido = { ...uno.despacho, contenedor: 'XYZU7654321', sello: 'CORREGIDO' };
+    const dos = autocompletar({ ...uno, despacho: corregido }, registros, { cambio: true });
     expect(dos.despacho).toMatchObject({ chofer: 'Chofer Dos', rutChofer: '', sello: '' });
-    const nada = autocompletar({ ...dos, despacho: { ...dos.despacho, contenedor: 'XYZU765432' } }, []);
+    const nada = autocompletar({ ...dos, despacho: { ...dos.despacho, contenedor: 'XYZU765432' } }, [], { cambio: true });
     expect(nada.despacho.chofer).toBe('');
   });
   it('respeta lo que se escribió a mano', () => {
     const r = autocompletar({ despacho: despacho('NADA0000000', { chofer: 'A mano' }) }, registros);
     expect(r.despacho.chofer).toBe('A mano');
+  });
+  it('al releer la base no pisa una corrección hecha a mano', () => {
+    const uno = autocompletar({ despacho: despacho('ABCU1234567') }, registros);
+    const r = autocompletar({ ...uno, despacho: { ...uno.despacho, sello: 'S-NUEVO' } }, registros);
+    expect(r.despacho).toMatchObject({ sello: 'S-NUEVO', chofer: 'Chofer Uno' });
   });
   it('usa la respuesta más reciente', () => {
     expect(buscarCamionero([...registros, { ...registros[0], nombre: 'Nuevo' }], 'ABCU1234567').nombre).toBe('Nuevo');
