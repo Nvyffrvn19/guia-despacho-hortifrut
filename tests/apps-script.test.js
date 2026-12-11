@@ -40,6 +40,11 @@ describe('base de datos en la hoja de Google', () => {
     const r = hoja.pedir({ clave: 'secreta', accion: 'buscar', contenedor: 'ABCU1234567' });
     expect(r.registro).toMatchObject({ telefono: '+56911111111', contenedor: 'ABCU1234567', fecha: '10-12-2026' });
   });
+  it('encuentra filas pegadas a mano con espacios o guiones', () => {
+    hoja.filas.push(['', 'Pegado', '', '', '', '', '', 'abcu 123456-7', '']);
+    const r = hoja.pedir({ clave: 'secreta', accion: 'buscar', contenedor: 'ABCU1234567' });
+    expect(r.registro.nombre).toBe('Pegado');
+  });
   it('exige nombre y contenedor', () => {
     expect(hoja.pedir({ clave: 'secreta', accion: 'guardar', datos: { nombre: 'x' } }).ok).toBe(false);
   });

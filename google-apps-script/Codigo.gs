@@ -38,7 +38,7 @@ function doPost(evento) {
     if (pedido.accion === 'guardar') return responder({ ok: true, registro: guardar(pedido.datos) });
     if (pedido.accion === 'buscar') {
       const contenedor = normalizar(pedido.contenedor);
-      const registro = leer().reverse().filter((r) => r.contenedor === contenedor)[0] || null;
+      const registro = leer().reverse().filter((r) => normalizar(r.contenedor) === contenedor)[0] || null;
       return responder({ ok: true, registro });
     }
     if (pedido.accion === 'listar') return responder({ ok: true, registros: leer().slice(-MAXIMO_LISTA) });
