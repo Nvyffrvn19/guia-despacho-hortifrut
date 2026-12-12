@@ -34,7 +34,10 @@ beforeAll(async () => {
 beforeEach(async () => {
   await db.exec(`reset role; delete from public.guias; delete from public.camioneros;
     delete from privado.envios; delete from privado.redes; delete from privado.alertas;
-    update auth.sessions set created_at = now();`);
+    insert into auth.sessions (id, user_id) values ('${SESION}', '${JEFA}'), ('${SESION_EXTRANO}', '${EXTRANO}') on conflict do nothing;
+    update auth.sessions set created_at = now();
+    delete from privado.actividad;
+    insert into privado.actividad (sesion) values ('${SESION}'), ('${SESION_EXTRANO}');`);
 });
 
 /** Hace como la API de Supabase: fija rol, credenciales y cabeceras. */
@@ -189,6 +192,54 @@ describe('formulario del chofer', () => {
     expect(await enviar(enlace, CHOFER.map((v, j) => (j === 3 ? 'ZZZZ99' : v)))).toBe('YA_REGISTRADO');
     await como('authenticated');
     expect((await db.query('select patente_camion from public.camioneros')).rows).toEqual([{ patente_camion: 'ABCD11' }]);
+  });
+});
+
+describe('sesión que vence por inactividad', () => {
+  const latir = async () => (await db.query('select public.latir() as r')).rows[0].r;
+  const hace = (min) => db.exec(`reset role; update privado.actividad set ultima = now() - interval '${min} minutes'`);
+
+  it('una sesión recién iniciada empieza a latir y queda autorizada', async () => {
+    await db.exec('delete from privado.actividad');
+    await como('authenticated');
+    expect((await db.query('select public.mi_acceso() as r')).rows[0].r).toBe(false); // sin latido aún
+    expect(await latir()).toBe(true);
+    expect((await db.query('select public.mi_acceso() as r')).rows[0].r).toBe(true);
+  });
+
+  it('con actividad reciente sigue dentro y el latido renueva el plazo', async () => {
+    await hace(25);
+    await como('authenticated');
+    expect(await latir()).toBe(true);
+    await db.exec('reset role');
+    expect((await db.query("select ultima > now() - interval '1 minute' as ok from privado.actividad where sesion = $1", [SESION])).rows[0].ok).toBe(true);
+  });
+
+  it('a los 31 minutos sin latir pierde el acceso a los datos y no puede reactivarse con el mismo token', async () => {
+    await como('authenticated');
+    await guardar();
+    await hace(31);
+    await como('authenticated');
+    expect(await contar('public.guias')).toBe(0); // RLS: ya no ve nada
+    expect(await latir()).toBe(false);
+    await expect(guardar()).rejects.toThrow();
+    await db.exec('reset role');
+    expect((await db.query('select count(*)::int as n from auth.sessions where id = $1', [SESION])).rows[0].n).toBe(0); // sesión eliminada
+    await como('authenticated');
+    expect(await latir()).toBe(false); // el token viejo no revive
+    await db.exec('reset role');
+    expect((await db.query("select count(*)::int as n from privado.bitacora where accion = 'SESION_INACTIVA'")).rows[0].n).toBe(1);
+  });
+
+  it('una sesión vieja sin registro de actividad no se puede activar', async () => {
+    await db.exec(`delete from privado.actividad; update auth.sessions set created_at = now() - interval '2 hours'`);
+    await como('authenticated');
+    expect(await latir()).toBe(false);
+  });
+
+  it('quien no está en la lista no puede latir', async () => {
+    await como('authenticated', { sub: EXTRANO, sesion: SESION_EXTRANO });
+    expect(await latir()).toBe(false);
   });
 });
 

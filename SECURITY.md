@@ -7,7 +7,7 @@
 | Área | Protección |
 |---|---|
 | Contraseñas | Las guarda Supabase Auth con hash (bcrypt). La web nunca las guarda. |
-| Autenticación | Correo + contraseña + código TOTP (aal2). Sesión máx. 12 h (en la base) y 30 min sin uso (en la web). Tokens solo en `sessionStorage`; no hay cookies. |
+| Autenticación | Correo + contraseña + código TOTP (aal2). Sesión máx. 12 h y **30 min sin actividad, exigido por la base** (latido cada 2 min mientras se usa; sin latidos la sesión se elimina y el token copiado deja de servir). La hora de actividad se guarda en la pestaña, así que recargar no reinicia el plazo. Tokens solo en `sessionStorage`; no hay cookies. |
 | Base de datos | RLS en todas las tablas; el esquema `privado` no está expuesto; funciones `security definer` con `search_path` vacío; permisos mínimos. |
 | Validación en servidor | Restricciones y funciones SQL (RUT, patentes, teléfono, texto seguro, JSON de guía). Lo que haga el navegador no cuenta. |
 | Consultas parametrizadas | Todo acceso va por supabase-js (PostgREST) o funciones SQL con parámetros. No hay SQL armado con texto. |

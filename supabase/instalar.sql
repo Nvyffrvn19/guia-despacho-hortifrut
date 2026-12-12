@@ -24,6 +24,11 @@ create table privado.envios (ip text, huella text, momento timestamptz not null 
 create index on privado.envios (ip, momento);
 create index on privado.envios (huella, momento);
 
+create table privado.actividad (                    -- última actividad de cada sesión (vence a los 30 minutos)
+  sesion uuid primary key,
+  ultima timestamptz not null default now()
+);
+
 create table privado.bitacora (                     -- quién hizo qué (sin copiar los datos)
   id bigint generated always as identity primary key,
   momento timestamptz not null default now(),
@@ -81,7 +86,8 @@ exception when others then
   return false;
 end $$;
 
--- Personal autorizado: en la lista, con segundo factor, sesión de menos de 12 horas, web y red válidas.
+-- Personal autorizado: en la lista, con segundo factor, sesión de menos de 12 horas y con actividad en los
+-- últimos 30 minutos, web y red válidas.
 create function privado.autorizado() returns boolean language sql stable security definer set search_path = '' as $$
   select exists (select 1 from privado.usuarios u where u.user_id = auth.uid())
      and coalesce(auth.jwt() ->> 'aal', '') = 'aal2'
@@ -89,6 +95,9 @@ create function privado.autorizado() returns boolean language sql stable securit
                   where s.id = (auth.jwt() ->> 'session_id')::uuid
                     and s.user_id = auth.uid()
                     and s.created_at > now() - interval '12 hours')
+     and exists (select 1 from privado.actividad a
+                  where a.sesion = (auth.jwt() ->> 'session_id')::uuid
+                    and a.ultima > now() - interval '30 minutes')
      and privado.origen_valido()
      and privado.red_valida()
 $$;
@@ -229,6 +238,7 @@ begin
   delete from privado.enlaces where vence < now();
   delete from privado.bitacora where momento < now() - interval '1 year';
   delete from privado.alertas where momento < now() - interval '1 year';
+  delete from privado.actividad where ultima < now() - interval '2 days';
   return null;
 end $$;
 create trigger purga before insert on public.guias for each statement execute function privado.purgar();
@@ -251,6 +261,7 @@ alter table privado.enlaces enable row level security;
 alter table privado.envios enable row level security;
 alter table privado.bitacora enable row level security;
 alter table privado.alertas enable row level security;
+alter table privado.actividad enable row level security;
 revoke all on all tables in schema privado from public, anon, authenticated;
 alter default privileges in schema privado revoke all on tables from public, anon, authenticated;
 
@@ -283,6 +294,37 @@ create policy borrar on public.guias for delete to authenticated
 create function public.mi_acceso() returns boolean language sql stable security definer set search_path = '' as $$
   select privado.autorizado()
 $$;
+
+-- Latido: la web lo llama mientras alguien usa la guía. Sin latidos por 30 minutos la sesión se elimina
+-- (aunque alguien tenga copiado el token) y hay que volver a entrar con contraseña y código.
+create function public.latir() returns boolean language plpgsql security definer set search_path = '' as $$
+declare
+  v_sesion uuid := (auth.jwt() ->> 'session_id')::uuid;
+  v_ultima timestamptz;
+begin
+  if not exists (select 1 from privado.usuarios u where u.user_id = auth.uid())
+     or coalesce(auth.jwt() ->> 'aal', '') <> 'aal2'
+     or not privado.origen_valido() or not privado.red_valida()
+     or not exists (select 1 from auth.sessions s where s.id = v_sesion and s.user_id = auth.uid()
+                     and s.created_at > now() - interval '12 hours') then
+    return false;
+  end if;
+  select ultima into v_ultima from privado.actividad where sesion = v_sesion for update;
+  if not found then
+    -- Solo una sesión recién iniciada puede empezar a latir; una vieja sin registro no se reactiva.
+    if exists (select 1 from auth.sessions s where s.id = v_sesion and s.created_at > now() - interval '30 minutes') then
+      insert into privado.actividad (sesion) values (v_sesion);
+      return true;
+    end if;
+  elsif v_ultima > now() - interval '30 minutes' then
+    update privado.actividad set ultima = now() where sesion = v_sesion;
+    return true;
+  end if;
+  delete from privado.actividad where sesion = v_sesion;
+  insert into privado.bitacora (usuario, accion, tabla) values (auth.uid(), 'SESION_INACTIVA', 'sesiones');
+  begin delete from auth.sessions where id = v_sesion; exception when others then null; end;
+  return false;
+end $$;
 
 create function public.crear_enlace_chofer() returns text language plpgsql security definer set search_path = '' as $$
 declare
@@ -347,9 +389,9 @@ grant usage on schema privado to authenticated;
 grant execute on function privado.autorizado(), privado.rut_valido(text), privado.texto_seguro(text, int),
   privado.guia_valida(jsonb) to authenticated;
 
-revoke execute on function public.mi_acceso(), public.crear_enlace_chofer(), public.anular_enlaces_chofer(),
+revoke execute on function public.mi_acceso(), public.latir(), public.crear_enlace_chofer(), public.anular_enlaces_chofer(),
   public.registrar_camionero(text, boolean, text, text, text, text, text, text, text, text) from public, anon, authenticated;
-grant execute on function public.mi_acceso(), public.crear_enlace_chofer(), public.anular_enlaces_chofer() to authenticated;
+grant execute on function public.mi_acceso(), public.latir(), public.crear_enlace_chofer(), public.anular_enlaces_chofer() to authenticated;
 grant execute on function public.registrar_camionero(text, boolean, text, text, text, text, text, text, text, text)
   to anon, authenticated;
 
