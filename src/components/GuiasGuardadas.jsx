@@ -48,12 +48,15 @@ export default function GuiasGuardadas({
                 </span>
                 <strong>{nombre}</strong> · {guia.despacho.contenedor || 'sin contenedor'}
                 {guia.id === abierta && ' · abierta ahora'}
-                {camiones[guia.id] && (
-                  <span className={`camion ${camiones[guia.id]}`}>
-                    {CAMION[camiones[guia.id]]}
-                    {guia.impresa && ` · impresa ${fecha(Date.parse(guia.impresa))} ${hora(Date.parse(guia.impresa))}`}
-                  </span>
-                )}
+                <div className="estados">
+                  {camiones[guia.id] && (
+                    <span className={`camion ${camiones[guia.id]}`}>
+                      {CAMION[camiones[guia.id]]}
+                      {guia.impresa && ` · impresa ${fecha(Date.parse(guia.impresa))} ${hora(Date.parse(guia.impresa))}`}
+                    </span>
+                  )}
+                  {!guia.impresa && <span className="pendiente-imprimir">Pendiente de imprimir</span>}
+                </div>
                 <small>
                   Folios: {folios.length} · Sin temperatura: {sinTemperatura} · Campos sin rellenar: {pendientes}
                 </small>
