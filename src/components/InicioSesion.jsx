@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { PLANTA } from '../config/catalogos.js';
+import Cabecera from './Cabecera.jsx';
 import { supabase } from '../domain/supabase.js';
 import Cargando from './Cargando.jsx';
 
@@ -50,11 +50,9 @@ export default function InicioSesion({ estado, motivo, onListo, onSalir }) {
 
   return (
     <>
-      <header className="cabecera">
-        <p className="marca"><strong>Hortifrut Chile</strong><span>Planta {PLANTA}</span></p>
-        <h1>Guía de despacho</h1>
+      <Cabecera titulo="Guía de despacho">
         <p className="subtitulo">Acceso del personal autorizado</p>
-      </header>
+      </Cabecera>
       <main>
         <section className="tarjeta">
           {motivo && <p className="avisos solo" role="status">{motivo}</p>}

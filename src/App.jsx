@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import Acciones from './components/Acciones.jsx';
 import AvisoCamion from './components/AvisoCamion.jsx';
 import Camioneros from './components/Camioneros.jsx';
+import Cabecera from './components/Cabecera.jsx';
 import Campos from './components/Campos.jsx';
 import EstadoContenedor from './components/EstadoContenedor.jsx';
 import GuiasGuardadas from './components/GuiasGuardadas.jsx';
@@ -10,7 +11,7 @@ import Navegacion from './components/Navegacion.jsx';
 import Pallets from './components/Pallets.jsx';
 import Tablero from './components/Tablero.jsx';
 import Traslado from './components/Traslado.jsx';
-import { CAMPOS_DESPACHO, CAMPOS_EMBARQUE, PLANTA } from './config/catalogos.js';
+import { CAMPOS_DESPACHO, CAMPOS_EMBARQUE } from './config/catalogos.js';
 import { autocompletar } from './domain/camioneros.js';
 import { estadoCamion } from './domain/estadoCamion.js';
 import { sinGuardar } from './domain/guardadas.js';
@@ -98,11 +99,9 @@ export default function App({ onSalir }) {
         ir(destino);
         if (destino === 'guardadas') { nube.actualizar(); guardadas.recargar(); }
       }} />
-      <header className="cabecera">
-        <p className="marca"><strong>Hortifrut Chile</strong><span>Planta {PLANTA}</span></p>
-        <h1>{VISTAS.find((v) => v.id === vista).nombre}</h1>
+      <Cabecera titulo={VISTAS.find((v) => v.id === vista).nombre}>
         {vista === 'guia' && <Tablero guia={guia} registros={registros} />}
-      </header>
+      </Cabecera>
       {vista === 'guia' && <Navegacion />}
       {vista === 'camioneros' && (
         <main>

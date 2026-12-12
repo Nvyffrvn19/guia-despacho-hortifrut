@@ -1,4 +1,4 @@
-import { PLANTA } from '../config/catalogos.js';
+import Cabecera from './Cabecera.jsx';
 import { mensajeDeError } from '../domain/enlace.js';
 import { supabase } from '../domain/supabase.js';
 import RegistroCamionero from './RegistroCamionero.jsx';
@@ -18,10 +18,7 @@ export default function FormularioChofer({ enlace }) {
 
   return (
     <>
-      <header className="cabecera">
-        <p className="marca"><strong>Hortifrut Chile</strong><span>Planta {PLANTA}</span></p>
-        <h1>Registro de transportista</h1>
-      </header>
+      <Cabecera titulo="Registro de transportista" />
       <main>
         {enlace.valido
           ? <RegistroCamionero chofer onRegistrar={enviar} />

@@ -29,8 +29,12 @@ h1, h2 { font-family: var(--titulos); }
   border-bottom: 6px solid var(--fresa);
 }
 .cabecera > * { max-width: 860px; margin-inline: auto; }
+.fila-marca { display: flex; align-items: center; gap: 16px; }
+.placa-logo { flex: none; display: grid; place-items: center; background: var(--blanco); border-radius: 6px; padding: 6px 8px; border-bottom: 3px solid var(--fresa); }
+.placa-logo img { display: block; width: 64px; height: auto; }
 .marca { display: flex; align-items: baseline; gap: 12px; margin-block: 0 6px; font-size: 0.95rem; }
-@media (max-width: 960px) { .marca { padding-left: 56px; } }
+@media (max-width: 960px) { .fila-marca { padding-left: 54px; } }
+@media (max-width: 480px) { .placa-logo img { width: 46px; } .fila-marca { gap: 10px; } }
 .marca strong { font-family: var(--titulos); font-size: 1.25rem; font-weight: 700; letter-spacing: 0.02em; }
 .marca span { opacity: 0.75; }
 .cabecera h1 { margin-block: 0; font-size: clamp(2.2rem, 7vw, 3.4rem); font-weight: 700; line-height: 1; letter-spacing: -0.005em; }
