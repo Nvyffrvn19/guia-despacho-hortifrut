@@ -8,6 +8,11 @@ import InicioSesion from './components/InicioSesion.jsx';
 import { leerEnlaceChofer } from './domain/enlace.js';
 import { configurado } from './domain/supabase.js';
 import { useSesion } from './hooks/useSesion.js';
+import '@fontsource/barlow/400.css';
+import '@fontsource/barlow/500.css';
+import '@fontsource/barlow/600.css';
+import '@fontsource/barlow-condensed/600.css';
+import '@fontsource/barlow-condensed/700.css';
 import './styles/app.css';
 
 const enlace = leerEnlaceChofer(window.location.hash);

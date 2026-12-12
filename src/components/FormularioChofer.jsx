@@ -1,4 +1,4 @@
-import { EMPRESA } from '../config/catalogos.js';
+import { PLANTA } from '../config/catalogos.js';
 import { mensajeDeError } from '../domain/enlace.js';
 import { supabase } from '../domain/supabase.js';
 import RegistroCamionero from './RegistroCamionero.jsx';
@@ -19,8 +19,8 @@ export default function FormularioChofer({ enlace }) {
   return (
     <>
       <header className="cabecera">
+        <p className="marca"><strong>Hortifrut Chile</strong><span>Planta {PLANTA}</span></p>
         <h1>Registro de transportista</h1>
-        <p>{EMPRESA.nombre}</p>
       </header>
       <main>
         {enlace.valido

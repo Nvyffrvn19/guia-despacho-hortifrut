@@ -8,8 +8,9 @@ import GuiasGuardadas from './components/GuiasGuardadas.jsx';
 import Menu, { VISTAS } from './components/Menu.jsx';
 import Navegacion from './components/Navegacion.jsx';
 import Pallets from './components/Pallets.jsx';
+import Tablero from './components/Tablero.jsx';
 import Traslado from './components/Traslado.jsx';
-import { CAMPOS_DESPACHO, CAMPOS_EMBARQUE, EMPRESA } from './config/catalogos.js';
+import { CAMPOS_DESPACHO, CAMPOS_EMBARQUE, PLANTA } from './config/catalogos.js';
 import { autocompletar } from './domain/camioneros.js';
 import { estadoCamion } from './domain/estadoCamion.js';
 import { sinGuardar } from './domain/guardadas.js';
@@ -98,8 +99,9 @@ export default function App({ onSalir }) {
         if (destino === 'guardadas') { nube.actualizar(); guardadas.recargar(); }
       }} />
       <header className="cabecera">
+        <p className="marca"><strong>Hortifrut Chile</strong><span>Planta {PLANTA}</span></p>
         <h1>{VISTAS.find((v) => v.id === vista).nombre}</h1>
-        <p>{EMPRESA.nombre} · Planilla de embarque y temperatura</p>
+        {vista === 'guia' && <Tablero guia={guia} registros={registros} />}
       </header>
       {vista === 'guia' && <Navegacion />}
       {vista === 'camioneros' && (
