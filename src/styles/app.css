@@ -263,26 +263,17 @@ button.enlace { background: none; border: 0; padding: 0; color: var(--denim); te
 }
 
 /* ---------- Pantalla de acceso ---------- */
-.acceso { min-height: 100vh; display: grid; grid-template-columns: minmax(320px, 5fr) 6fr; background: var(--hueso); }
-.acceso-marca { background: var(--denim-hondo); color: #fff; padding: 56px 48px; display: flex; flex-direction: column; justify-content: center; gap: 14px; border-right: 6px solid var(--fresa); }
-.acceso-marca h1 { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 3.4rem; line-height: 1; margin: 4px 0 12px; }
-.acceso-marca .marca { margin: 12px 0 0; display: flex; gap: 12px; align-items: baseline; }
-.acceso-marca .marca span { opacity: .75; }
-.placa-logo.grande { align-self: flex-start; padding: 10px; }
-.placa-logo.grande img { width: 120px; }
-.acceso-datos { list-style: none; margin: 8px 0 0; padding: 18px 0 0; border-top: 1px solid rgba(255,255,255,.22); display: grid; gap: 10px; max-width: 34ch; font-size: .95rem; opacity: .9; }
-.acceso-form { max-width: none; margin: 0; width: auto; display: flex; align-items: center; justify-content: center; padding: 32px 24px; }
-.acceso-panel { margin: 0; width: 100%; max-width: 440px; background: #fff; border: 1px solid #d8cfb8; border-left: 6px solid var(--denim); border-radius: 4px; padding: 28px 28px 24px; }
-.acceso-panel h2 { font-family: 'Barlow Condensed', sans-serif; font-size: 2rem; margin: 0 0 16px; color: var(--denim-hondo); }
+.acceso { position: relative; min-height: 100vh; display: flex; background: var(--hueso); overflow: hidden; border-top: 6px solid var(--fresa); }
+.acceso-fondo { position: absolute; top: 50%; left: 50%; width: min(86vmin, 640px); height: auto; transform: translate(-50%, -50%); opacity: .075; mix-blend-mode: multiply; pointer-events: none; user-select: none; }
+.acceso-centro { position: relative; max-width: none; margin: 0; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 16px; text-align: center; }
+.acceso-centro .marca { margin: 0; display: flex; gap: 12px; align-items: baseline; color: var(--denim-hondo); }
+.acceso-centro .marca span { opacity: .7; }
+.acceso-centro h1 { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 3.2rem; line-height: 1; margin: 4px 0 22px; color: var(--denim-hondo); }
+.acceso-panel { margin: 0; width: 100%; max-width: 420px; text-align: left; background: rgba(255,255,255,.94); border: 1px solid #d8cfb8; border-top: 6px solid var(--denim); border-radius: 4px; padding: 26px 28px 24px; box-shadow: 0 10px 30px rgba(18,48,79,.12); }
+.acceso-panel h2 { font-family: 'Barlow Condensed', sans-serif; font-size: 1.9rem; margin: 0 0 16px; color: var(--denim-hondo); }
 .acceso-panel .rejilla { grid-template-columns: 1fr; }
 .acceso-panel input { font-size: 1.05rem; padding: 12px; }
 .acceso-panel input[inputmode="numeric"] { font-family: 'Barlow Condensed', sans-serif; font-size: 2rem; letter-spacing: .5em; text-align: center; }
 .acceso-panel .botones button[type="submit"] { width: 100%; padding: 13px; font-size: 1.05rem; }
-@media (max-width: 760px) {
-  .acceso { grid-template-columns: 1fr; }
-  .acceso-marca { padding: 28px 20px; border-right: 0; border-bottom: 6px solid var(--fresa); gap: 8px; }
-  .acceso-marca h1 { font-size: 2.4rem; margin-bottom: 4px; }
-  .acceso-datos { display: none; }
-  .placa-logo.grande img { width: 72px; }
-  .acceso-form { align-items: flex-start; padding: 20px 16px; }
-}
+.acceso-pie { margin: 18px 0 0; max-width: 40ch; font-size: .85rem; color: #4b5b6b; }
+@media (max-width: 480px) { .acceso-fondo { width: 125vw; opacity: .09; } .acceso-centro h1 { font-size: 2.5rem; } .acceso-panel { padding: 22px 18px; } }

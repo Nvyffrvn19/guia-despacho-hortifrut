@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import logo from '../assets/logo-hortifrut.png';
+import logoFondo from '../assets/logo-fondo.png';
 import { PLANTA } from '../config/catalogos.js';
 import { supabase } from '../domain/supabase.js';
 import Cargando from './Cargando.jsx';
@@ -51,19 +51,10 @@ export default function InicioSesion({ estado, motivo, onListo, onSalir }) {
 
   return (
     <div className="acceso">
-      <aside className="acceso-marca">
-        <span className="placa-logo grande">
-          <img src={logo} alt="Hortifrut: Berries for the world every day" width="120" height="137" />
-        </span>
+      <img className="acceso-fondo" src={logoFondo} alt="" aria-hidden="true" width="519" height="591" />
+      <main className="acceso-centro">
         <p className="marca"><strong>Hortifrut Chile</strong><span>Planta {PLANTA}</span></p>
         <h1>Guía de despacho</h1>
-        <ul className="acceso-datos">
-          <li>Llena el formulario R-OPE-10 sin escribir a mano.</li>
-          <li>Acceso solo para personal autorizado, con verificación en dos pasos.</li>
-          <li>La sesión se cierra sola tras 30 minutos sin uso.</li>
-        </ul>
-      </aside>
-      <main className="acceso-form">
         <section className="acceso-panel">
           {motivo && <p className="avisos solo" role="status">{motivo}</p>}
           {estado === 'sin-permiso' && (
@@ -116,6 +107,7 @@ export default function InicioSesion({ estado, motivo, onListo, onSalir }) {
           )}
           {error && <p className="mensaje-error" role="alert">{error}</p>}
         </section>
+        <p className="acceso-pie">Acceso solo para personal autorizado. La sesión se cierra sola tras 30 minutos sin uso.</p>
       </main>
     </div>
   );
