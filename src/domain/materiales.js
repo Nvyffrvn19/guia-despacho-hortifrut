@@ -16,6 +16,8 @@ const avisar = () => { version += 1; oyentes.forEach((f) => f()); };
 /** Para useSyncExternalStore: la pantalla se redibuja cuando cambia lo enseñado. */
 export const suscribirMateriales = (f) => { oyentes.add(f); return () => oyentes.delete(f); };
 export const versionMateriales = () => version;
+let falloCarga = '';
+export const errorDeCarga = () => falloCarga;
 
 export const aprendidos = () => ({ ...enseñados });
 
@@ -28,7 +30,12 @@ export function fijarAprendidos(filas) {
 
 export async function cargarEmbalajes() {
   const { data, error } = await supabase.from('embalajes_material').select('codigo, embalaje');
-  if (error) throw error;
+  if (error) {
+    falloCarga = [error.code, error.message].filter(Boolean).join(': ');
+    avisar();
+    throw error;
+  }
+  falloCarga = '';
   fijarAprendidos(data);
 }
 

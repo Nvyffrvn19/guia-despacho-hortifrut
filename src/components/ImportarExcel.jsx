@@ -3,7 +3,7 @@ import { EMBALAJES, MAX_PALLETS } from '../config/catalogos.js';
 import { leerColumnas, leerExportacion } from '../domain/exportacion.js';
 import { mensajeDeError } from '../domain/enlace.js';
 import {
-  aprender, codigoDeMaterial, embalajeDe, suscribirMateriales, versionMateriales,
+  aprender, codigoDeMaterial, embalajeDe, errorDeCarga, suscribirMateriales, versionMateriales,
 } from '../domain/materiales.js';
 
 /** Interpreta ambas casillas. Si en la de folios vienen filas completas, usa esas. */
@@ -49,12 +49,17 @@ export default function ImportarExcel({ cargarOrden }) {
       setErrorMaterial('');
       actualizar({});
     } catch (e) {
-      setErrorMaterial(`No se pudo guardar el embalaje. ${mensajeDeError(e)}`);
+      setErrorMaterial(`No se pudo guardar el embalaje. ${mensajeDeError(e)} (${[e.code, e.message].filter(Boolean).join(': ')})`);
     }
   };
 
   return (
     <div className="importar">
+      {errorDeCarga() && (
+        <p className="mensaje-error" role="alert">
+          No se pudieron cargar los embalajes que ya enseñaste ({errorDeCarga()}). Recarga la página.
+        </p>
+      )}
       <div className="casillas">
         <label className="campo">
           <span>Pega todos los folios</span>
