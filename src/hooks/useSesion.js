@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { fijarAprendidos } from '../domain/materiales.js';
 import { supabase } from '../domain/supabase.js';
 
 const INACTIVIDAD_MS = 30 * 60_000; // se cierra sola tras 30 minutos sin uso
@@ -24,7 +25,8 @@ export function useSesion() {
 
   const salir = useCallback(async (aviso = '') => {
     await supabase.auth.signOut({ scope: 'local' }); // solo este computador
-    window.sessionStorage.clear(); // borra también el borrador de la guía
+    window.sessionStorage.clear();
+    fijarAprendidos([]); // la copia en memoria de lo enseñado // borra también el borrador de la guía
     setMotivo(aviso);
     setEstado('fuera');
   }, []);

@@ -1,7 +1,10 @@
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { EMBALAJES, MAX_PALLETS } from '../config/catalogos.js';
 import { leerColumnas, leerExportacion } from '../domain/exportacion.js';
-import { aprender, codigoDeMaterial, embalajeDe } from '../domain/materiales.js';
+import { mensajeDeError } from '../domain/enlace.js';
+import {
+  aprender, codigoDeMaterial, embalajeDe, suscribirMateriales, versionMateriales,
+} from '../domain/materiales.js';
 
 /** Interpreta ambas casillas. Si en la de folios vienen filas completas, usa esas. */
 function analizar(folios, embalajes, orden) {
@@ -19,6 +22,8 @@ function analizar(folios, embalajes, orden) {
 }
 
 export default function ImportarExcel({ cargarOrden }) {
+  useSyncExternalStore(suscribirMateriales, versionMateriales); // se redibuja al cargar lo enseñado
+  const [errorMaterial, setErrorMaterial] = useState('');
   const [entrada, setEntrada] = useState({ folios: '', embalajes: '', orden: '' });
   const { ordenes, grupo, completas, error } = analizar(entrada.folios, entrada.embalajes, entrada.orden);
   const pallets = grupo?.pallets ?? [];
@@ -37,10 +42,15 @@ export default function ImportarExcel({ cargarOrden }) {
     .filter((p) => p.material && !codigoDeMaterial(p.material) && !EMBALAJES.includes(p.embalaje))
     .map((p) => p.material))];
 
-  const enseniar = (codigo, valor, anterior) => {
+  const enseniar = async (codigo, valor, anterior) => {
     if (valor.trim() === anterior) return;
-    aprender(codigo, valor);
-    actualizar({});
+    try {
+      await aprender(codigo, valor); // queda en la base: lo recuerdan todos, para siempre
+      setErrorMaterial('');
+      actualizar({});
+    } catch (e) {
+      setErrorMaterial(`No se pudo guardar el embalaje. ${mensajeDeError(e)}`);
+    }
   };
 
   return (
@@ -91,6 +101,7 @@ export default function ImportarExcel({ cargarOrden }) {
               </label>
             );
           })}
+          {errorMaterial && <p className="mensaje-error" role="alert">{errorMaterial}</p>}
           {desconocidos.length > 0 && (
             <p className="falta">No reconozco: {desconocidos.join(', ')}. Revisa la tabla.</p>
           )}

@@ -15,6 +15,7 @@ import { estadoCamion } from './domain/estadoCamion.js';
 import { sinGuardar } from './domain/guardadas.js';
 import { camposSinRellenar, conFecha, MAX_TEXTO, palletsBloqueados, revisarGuia } from './domain/guia.js';
 import { useGuardadas } from './hooks/useGuardadas.js';
+import { cargarEmbalajes } from './domain/materiales.js';
 import { useGuia } from './hooks/useGuia.js';
 import { useNube } from './hooks/useNube.js';
 
@@ -22,6 +23,7 @@ export default function App({ onSalir }) {
   const {
     guia: borrador, cambiar, cambiarEn, cambiarContenedor, refrescarChofer, limpiar, abrir, ...tabla
   } = useGuia();
+  useEffect(() => { cargarEmbalajes().catch(() => {}); }, []); // si falla, se completan a mano
   const nube = useNube(borrador.despacho.contenedor, refrescarChofer);
   const registros = nube.registros;
   const [vista, setVista] = useState('guia');

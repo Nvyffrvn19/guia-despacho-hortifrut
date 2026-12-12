@@ -179,6 +179,21 @@ describe('formulario del chofer', () => {
   });
 });
 
+describe('embalajes enseñados', () => {
+  it('los ve y cambia solo el personal autorizado, y valida el formato', async () => {
+    await como('authenticated');
+    await db.query("insert into public.embalajes_material (codigo, embalaje) values ('12150', '12x18')");
+    await expect(db.query("insert into public.embalajes_material (codigo, embalaje) values ('abc', '12x18')"))
+      .rejects.toThrow(/check/);
+    await expect(db.query("insert into public.embalajes_material (codigo, embalaje) values ('12170', '<b>')"))
+      .rejects.toThrow(/check/);
+    await como('authenticated', { aal: 'aal1' });
+    expect(await contar('public.embalajes_material')).toBe(0);
+    await como('anon');
+    await expect(db.query('select * from public.embalajes_material')).rejects.toThrow(/permission denied/);
+  });
+});
+
 describe('guías', () => {
   beforeEach(() => como('authenticated'));
 
