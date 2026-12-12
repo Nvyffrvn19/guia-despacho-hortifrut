@@ -33,6 +33,23 @@ create table privado.bitacora (                     -- quién hizo qué (sin cop
   registro uuid
 );
 
+create table privado.alertas (                      -- actividad sospechosa (sin datos personales)
+  id bigint generated always as identity primary key,
+  momento timestamptz not null default now(),
+  tipo text not null,                                -- ENLACE_FALSO, LIMITE_IP, LIMITE_ENLACE
+  ip text
+);
+create index on privado.alertas (momento);
+create index on privado.alertas (ip, tipo, momento);
+
+-- Anota una alerta, como mucho una por IP y tipo cada hora (así un ataque no llena el disco).
+create function privado.alertar(p_tipo text, p_ip text) returns void language plpgsql security definer set search_path = '' as $$
+begin
+  if not exists (select 1 from privado.alertas where ip = p_ip and tipo = p_tipo and momento > now() - interval '1 hour') then
+    insert into privado.alertas (tipo, ip) values (p_tipo, p_ip);
+  end if;
+end $$;
+
 -- ───────────────────────── Funciones de control ────────────────────────────────────────────────
 create function privado.cabecera(nombre text) returns text language sql stable set search_path = '' as $$
   select nullif(current_setting('request.headers', true), '')::json ->> nombre
@@ -211,6 +228,7 @@ begin
   delete from privado.envios where momento < now() - interval '2 days';
   delete from privado.enlaces where vence < now();
   delete from privado.bitacora where momento < now() - interval '1 year';
+  delete from privado.alertas where momento < now() - interval '1 year';
   return null;
 end $$;
 create trigger purga before insert on public.guias for each statement execute function privado.purgar();
@@ -232,6 +250,7 @@ alter table privado.origenes enable row level security;
 alter table privado.enlaces enable row level security;
 alter table privado.envios enable row level security;
 alter table privado.bitacora enable row level security;
+alter table privado.alertas enable row level security;
 revoke all on all tables in schema privado from public, anon, authenticated;
 alter default privileges in schema privado revoke all on tables from public, anon, authenticated;
 
@@ -298,13 +317,16 @@ begin
   perform pg_advisory_xact_lock(hashtext(v_ip));      -- un envío a la vez por IP
   -- Todo intento cuenta, también los de enlace falso: 10 por hora por IP.
   if (select count(*) from privado.envios where ip = v_ip and momento > now() - interval '1 hour') >= 10 then
+    perform privado.alertar('LIMITE_IP', v_ip);
     return 'LIMITE';
   end if;
   if not exists (select 1 from privado.enlaces e where e.huella = v_huella and e.vence > now()) then
     insert into privado.envios (ip, huella) values (v_ip, null);
+    perform privado.alertar('ENLACE_FALSO', v_ip);
     return 'ENLACE';
   end if;
   if (select count(*) from privado.envios where huella = v_huella and momento > now() - interval '1 day') >= 200 then
+    perform privado.alertar('LIMITE_ENLACE', v_ip);
     return 'LIMITE';
   end if;
   insert into privado.envios (ip, huella) values (v_ip, v_huella);

@@ -3,6 +3,7 @@ dist/
 .DS_Store
 *.log
 .env*
+!.env.example
 # Guías y fotos con datos reales: nunca al repositorio
 *.pdf
 *.jpg
