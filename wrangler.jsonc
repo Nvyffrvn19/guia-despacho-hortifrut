@@ -1,0 +1,6 @@
+{
+  // Publica la carpeta compilada (dist) como sitio estático, con sus cabeceras de seguridad (_headers).
+  "name": "guia-despacho-hortifrut",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist" }
+}
