@@ -237,6 +237,14 @@ describe('sesión que vence por inactividad', () => {
     expect(await latir()).toBe(false);
   });
 
+  it('la base acepta la marca de guía impresa (una fecha) y rechaza texto raro en ese campo', async () => {
+    await como('authenticated');
+    await guardar();
+    const marcar = (v) => db.query('update public.guias set datos = jsonb_set(datos, \'{impresa}\', to_jsonb($1::text)) where id = $2', [v, GUIA]);
+    await marcar('2026-12-12T17:30:00.000Z');
+    await expect(marcar('<img src=x onerror=alert(1)>')).rejects.toThrow();
+  });
+
   it('quien no está en la lista no puede latir', async () => {
     await como('authenticated', { sub: EXTRANO, sesion: SESION_EXTRANO });
     expect(await latir()).toBe(false);

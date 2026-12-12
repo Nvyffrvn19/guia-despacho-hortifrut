@@ -6,7 +6,7 @@ import Cargando from './Cargando.jsx';
 // La librería de PDF es pesada: se descarga solo cuando se usa.
 const cargarPDF = () => import('../pdf/pdfDeGuia.js');
 
-export default function Acciones({ guia, avisos, pendientes, bloqueados, onCambio, onLimpiar, onGuardar, estaGuardada }) {
+export default function Acciones({ guia, avisos, pendientes, bloqueados, onCambio, onLimpiar, onGuardar, onImpresa, estaGuardada }) {
   const [errorGuardar, setErrorGuardar] = useState('');
   const [guardando, setGuardando] = useState(false);
   const pdf = useTarea();
@@ -46,7 +46,10 @@ export default function Acciones({ guia, avisos, pendientes, bloqueados, onCambi
   const imprimir = () => {
     // En celulares no hay impresión directa: se muestra el PDF en otra pestaña.
     if (!puedeImprimirDirecto()) return verEnPestana();
-    return pdf.ejecutar(async () => imprimirPDF(await crearURL()),
+    return pdf.ejecutar(async () => {
+      await imprimirPDF(await crearURL());
+      onImpresa();
+    },
       'No se pudo abrir la impresión. Usa "Ver en pestaña nueva".');
   };
 

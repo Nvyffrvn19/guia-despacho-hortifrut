@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { conGuia, sinGuardar, venceEl, vigentes } from '../src/domain/guardadas.js';
-import { guiaVacia } from '../src/domain/guia.js';
+import { conGuia, conNumeroDeCarga, sinGuardar, venceEl, vigentes } from '../src/domain/guardadas.js';
+import { guiaVacia, sanearGuia } from '../src/domain/guia.js';
 
 const guia = (id, folio = '101') => {
   const g = { ...guiaVacia(), id };
@@ -30,5 +30,24 @@ describe('guías guardadas', () => {
   it('ignora datos corruptos', () => {
     expect(vigentes('x')).toEqual([]);
     expect(vigentes([null, { guardada: 'ayer' }])).toEqual([]);
+  });
+});
+
+describe('número de carga', () => {
+  const g = (id, po) => ({ guardada: 1, guia: { ...guiaVacia(), id, despacho: { ...guiaVacia().despacho, ordenPedido: po } } });
+  it('la orden de pedido más pequeña es C1 y sigue en orden', () => {
+    const r = conNumeroDeCarga([g('b', 'PO9000010'), g('a', 'PO9000002'), g('c', 'PO10000001')]);
+    expect(r.map((e) => [e.guia.id, e.carga])).toEqual([['a', 1], ['b', 2], ['c', 3]]);
+  });
+  it('las guías sin orden de pedido van al final sin número', () => {
+    const r = conNumeroDeCarga([g('x', ''), g('a', 'PO1')]);
+    expect(r.map((e) => [e.guia.id, e.carga])).toEqual([['a', 1], ['x', 0]]);
+  });
+});
+
+describe('guía completada', () => {
+  it('conserva solo una fecha válida', () => {
+    expect(sanearGuia({ impresa: '2026-12-12T17:30:00.000Z' }).impresa).toBe('2026-12-12T17:30:00.000Z');
+    for (const malo of ['ayer', '<script>', 5, null]) expect(sanearGuia({ impresa: malo }).impresa).toBe('');
   });
 });

@@ -15,6 +15,7 @@ const camposVacios = (campos) => Object.fromEntries(campos.map((c) => [c.id, c.f
 export function guiaVacia() {
   return {
     id: '', // se asigna al guardarla para otro día
+    impresa: '', // momento (ISO) en que se imprimió o se marcó como completada; vacía = pendiente
     traslado: '',
     atmosfera: '',
     fecha: '', // vacía = automática (hoy)
@@ -45,6 +46,7 @@ export function sanearGuia(datos) {
     : base.filas;
   return {
     id: /^[\w-]{1,40}$/.test(datos.id) ? datos.id : '',
+    impresa: typeof datos.impresa === 'string' && /^\d{4}-\d{2}-\d{2}T[\d:.]{8,12}Z$/.test(datos.impresa) ? datos.impresa : '',
     traslado: TIPOS_TRASLADO.includes(datos.traslado) ? datos.traslado : '',
     atmosfera: ATMOSFERAS.includes(datos.atmosfera) ? datos.atmosfera : '',
     fecha: /^\d{4}-\d{2}-\d{2}$/.test(datos.fecha) ? datos.fecha : base.fecha,

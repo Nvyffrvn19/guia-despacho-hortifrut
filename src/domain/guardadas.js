@@ -36,3 +36,15 @@ export function sinGuardar(guia, lista) {
     || guia.filas.some((f) => f.folio || f.temperatura)
     || guia.despacho.ordenPedido || guia.despacho.contenedor || guia.embarque.booking);
 }
+
+/**
+ * Número de carga: la orden de pedido más pequeña es la C1, la siguiente la C2, y así.
+ * Devuelve las guías en ese orden; las que no tienen orden de pedido van al final, con `carga: 0`.
+ */
+export function conNumeroDeCarga(lista) {
+  const pedido = (e) => (e.guia.despacho.ordenPedido || '').trim();
+  const con = lista.filter((e) => pedido(e))
+    .sort((a, b) => pedido(a).localeCompare(pedido(b), 'es', { numeric: true, sensitivity: 'base' }));
+  const sin = lista.filter((e) => !pedido(e));
+  return [...con.map((e, i) => ({ ...e, carga: i + 1 })), ...sin.map((e) => ({ ...e, carga: 0 }))];
+}

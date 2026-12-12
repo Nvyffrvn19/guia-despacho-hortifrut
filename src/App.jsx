@@ -51,7 +51,8 @@ export default function App({ onSalir }) {
     return fallo;
   };
   // Situación del camión de cada guía guardada (solo si hay una base con qué comparar).
-  const camiones = Object.fromEntries(guardadas.lista.map((e) => [e.guia.id, estadoCamion(e.guia, registros)]));
+  const camiones = Object.fromEntries(guardadas.lista
+    .map((e) => [e.guia.id, e.guia.impresa ? 'completada' : estadoCamion(e.guia, registros)]));
   const novedades = Object.values(camiones).filter((x) => x === 'nuevo').length;
   const esperando = Object.values(camiones).includes('esperando');
   const { refrescar } = nube;
@@ -67,6 +68,20 @@ export default function App({ onSalir }) {
       window.removeEventListener('focus', revisar);
     };
   }, [esperando, refrescar]);
+
+  // Al imprimir queda anotado en la guía guardada (si ya estaba guardada) para que todos vean que se completó.
+  const marcarImpresa = () => {
+    const impresa = new Date().toISOString();
+    cambiar('impresa', impresa);
+    if (borrador.id && guardadas.lista.some((e) => e.guia.id === borrador.id)) {
+      guardadas.completar({ ...borrador, impresa });
+    }
+  };
+  const cambiarCompletada = (elegida, hecha) => {
+    const impresa = hecha ? new Date().toISOString() : '';
+    if (elegida.id === borrador.id) cambiar('impresa', impresa);
+    return guardadas.completar({ ...elegida, impresa });
+  };
 
   const abrirGuardada = (elegida) => {
     if (elegida.id !== borrador.id && sinGuardar(borrador, guardadas.lista)
@@ -113,7 +128,8 @@ export default function App({ onSalir }) {
           <GuiasGuardadas lista={guardadas.lista} abierta={borrador.id} camiones={camiones}
             cargando={nube.cargando} error={nube.error || guardadas.error} onRevisar={nube.actualizar}
             conectada
-            onAbrir={abrirGuardada} onEliminar={guardadas.eliminar} />
+            onAbrir={abrirGuardada} onEliminar={guardadas.eliminar}
+            onCompletada={cambiarCompletada} />
         </main>
       )}
       {/* La guía se oculta, no se desmonta: así no se pierde lo pegado. */}
@@ -155,7 +171,7 @@ export default function App({ onSalir }) {
           <Acciones guia={guia} avisos={revisarGuia(guia)}
             pendientes={camposSinRellenar(guia)}
             bloqueados={palletsBloqueados(guia)} onCambio={cambiar} onLimpiar={nuevaGuia}
-            onGuardar={guardarGuia} estaGuardada={Boolean(borrador.id)
+            onGuardar={guardarGuia} onImpresa={marcarImpresa} estaGuardada={Boolean(borrador.id)
               && !sinGuardar(borrador, guardadas.lista)} />
         </div>
       </main>
