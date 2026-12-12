@@ -33,7 +33,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await db.exec(`reset role; delete from public.guias; delete from public.camioneros;
-    delete from privado.envios; delete from privado.redes;
+    delete from privado.envios; delete from privado.redes; delete from privado.alertas;
     update auth.sessions set created_at = now();`);
 });
 
@@ -158,6 +158,19 @@ describe('formulario del chofer', () => {
       expect(await enviar('falso')).toBe('ENLACE');
     }
     expect(await enviar('falso')).toBe('LIMITE');
+  });
+
+  it('anota la actividad sospechosa, una vez por hora y tipo, y nadie de la web puede leerla', async () => {
+    await como('anon');
+    for (let i = 0; i < 12; i += 1) await enviar('falso');
+    const verAlertas = async () => (await db.query('select tipo, ip from privado.alertas order by id')).rows;
+    await db.exec('reset role');
+    expect(await verAlertas()).toEqual([{ tipo: 'ENLACE_FALSO', ip: '200.1.1.1/32' }, { tipo: 'LIMITE_IP', ip: '200.1.1.1/32' }]);
+    for (const rol of ['anon', 'authenticated']) {
+      await como(rol);
+      await expect(db.query('select * from privado.alertas')).rejects.toThrow();
+      await expect(db.query("select privado.alertar('X', '1.1.1.1')")).rejects.toThrow();
+    }
   });
 
   it('IPv6 de una misma red /64 cuenta como una sola', async () => {
