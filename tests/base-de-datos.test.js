@@ -208,17 +208,17 @@ describe('sesión que vence por inactividad', () => {
   });
 
   it('con actividad reciente sigue dentro y el latido renueva el plazo', async () => {
-    await hace(25);
+    await hace(5 * 60);
     await como('authenticated');
     expect(await latir()).toBe(true);
     await db.exec('reset role');
     expect((await db.query("select ultima > now() - interval '1 minute' as ok from privado.actividad where sesion = $1", [SESION])).rows[0].ok).toBe(true);
   });
 
-  it('a los 31 minutos sin latir pierde el acceso a los datos y no puede reactivarse con el mismo token', async () => {
+  it('a las 6 horas sin latir pierde el acceso a los datos y no puede reactivarse con el mismo token', async () => {
     await como('authenticated');
     await guardar();
-    await hace(31);
+    await hace(6 * 60 + 1);
     await como('authenticated');
     expect(await contar('public.guias')).toBe(0); // RLS: ya no ve nada
     expect(await latir()).toBe(false);

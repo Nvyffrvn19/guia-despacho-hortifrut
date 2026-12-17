@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { fijarAprendidos } from '../domain/materiales.js';
 import { supabase } from '../domain/supabase.js';
 
-const INACTIVIDAD_MS = 30 * 60_000; // se cierra sola tras 30 minutos sin uso (la base lo exige igual)
+const INACTIVIDAD_MS = 6 * 60 * 60_000; // se cierra sola tras 6 horas sin uso, para cubrir la colación (la base lo exige igual)
 const REVISION_MS = 60_000;
 const LATIDO_MS = 2 * 60_000;
 const CLAVE = 'ultima-actividad';
@@ -63,7 +63,7 @@ export function useSesion() {
     return () => data.subscription.unsubscribe();
   }, [evaluar]);
 
-  // Mientras se usa: anota la actividad, avisa a la base cada 2 minutos y cierra a los 30 minutos sin uso.
+  // Mientras se usa: anota la actividad, avisa a la base cada 2 minutos y cierra a las 6 horas sin uso.
   // También revisa al volver a la pestaña (el computador pudo dormirse y los relojes quedan detenidos).
   useEffect(() => {
     if (estado !== 'dentro') return undefined;

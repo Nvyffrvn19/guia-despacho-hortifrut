@@ -107,7 +107,7 @@ export default function InicioSesion({ estado, motivo, onListo, onSalir }) {
           )}
           {error && <p className="mensaje-error" role="alert">{error}</p>}
         </section>
-        <p className="acceso-pie">Acceso solo para personal autorizado. La sesión se cierra sola tras 30 minutos sin uso.</p>
+        <p className="acceso-pie">Acceso solo para personal autorizado. La sesión se cierra sola tras 6 horas sin uso.</p>
       </main>
     </div>
   );

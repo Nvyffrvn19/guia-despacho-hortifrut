@@ -24,7 +24,7 @@ create table privado.envios (ip text, huella text, momento timestamptz not null 
 create index on privado.envios (ip, momento);
 create index on privado.envios (huella, momento);
 
-create table privado.actividad (                    -- última actividad de cada sesión (vence a los 30 minutos)
+create table privado.actividad (                    -- última actividad de cada sesión (vence a las 6 horas sin uso)
   sesion uuid primary key,
   ultima timestamptz not null default now()
 );
@@ -87,7 +87,7 @@ exception when others then
 end $$;
 
 -- Personal autorizado: en la lista, con segundo factor, sesión de menos de 12 horas y con actividad en los
--- últimos 30 minutos, web y red válidas.
+-- últimas 6 horas, web y red válidas.
 create function privado.autorizado() returns boolean language sql stable security definer set search_path = '' as $$
   select exists (select 1 from privado.usuarios u where u.user_id = auth.uid())
      and coalesce(auth.jwt() ->> 'aal', '') = 'aal2'
@@ -97,7 +97,7 @@ create function privado.autorizado() returns boolean language sql stable securit
                     and s.created_at > now() - interval '12 hours')
      and exists (select 1 from privado.actividad a
                   where a.sesion = (auth.jwt() ->> 'session_id')::uuid
-                    and a.ultima > now() - interval '30 minutes')
+                    and a.ultima > now() - interval '6 hours')
      and privado.origen_valido()
      and privado.red_valida()
 $$;
@@ -295,7 +295,7 @@ create function public.mi_acceso() returns boolean language sql stable security 
   select privado.autorizado()
 $$;
 
--- Latido: la web lo llama mientras alguien usa la guía. Sin latidos por 30 minutos la sesión se elimina
+-- Latido: la web lo llama mientras alguien usa la guía. Sin latidos por 6 horas la sesión se elimina
 -- (aunque alguien tenga copiado el token) y hay que volver a entrar con contraseña y código.
 create function public.latir() returns boolean language plpgsql security definer set search_path = '' as $$
 declare
@@ -316,7 +316,7 @@ begin
       insert into privado.actividad (sesion) values (v_sesion);
       return true;
     end if;
-  elsif v_ultima > now() - interval '30 minutes' then
+  elsif v_ultima > now() - interval '6 hours' then
     update privado.actividad set ultima = now() where sesion = v_sesion;
     return true;
   end if;

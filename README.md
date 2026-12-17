@@ -60,7 +60,7 @@ computador. En el computador solo queda el borrador de la pestaña abierta (se b
 **Capas de protección**
 - Sin sesión no se lee nada. Entrar exige contraseña + código de 6 dígitos (verificado por la base) y estar en la lista autorizada.
 - RLS: las reglas de acceso están en la base, no en la web (que cualquiera puede inspeccionar).
-- La sesión vence a las 12 horas (regla en la base) y a los 30 minutos sin uso (web).
+- La sesión vence a las 12 horas (regla en la base) y a las 6 horas sin uso (web y base).
 - Validación en la base: RUT con dígito verificador, teléfono, patentes, contenedor, temperatura de -0,5 a 0,5, texto sin código ni fórmulas de Excel, tamaño máximo.
 - Choferes: enlace secreto de 7 días (solo se guarda su huella), anulable; solo pueden enviar; límite de 10 envíos por hora por IP y 200 por día por enlace.
 - Solo acepta peticiones desde la web publicada (`privado.origenes`) y, opcionalmente, solo desde las redes de la planta (`privado.redes`; ver `dar-acceso.sql`).
