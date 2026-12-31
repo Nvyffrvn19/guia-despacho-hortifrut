@@ -22,7 +22,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.3",
+    "@electric-sql/pglite": "^0.6.4",
     "@eslint/js": "^10.0.1",
     "@vitejs/plugin-react": "^6.3.1",
     "eslint": "^10.16.0",
